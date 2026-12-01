@@ -1,10 +1,16 @@
 # 交接紀錄 (HANDOFF)
 
 <!--
-最後更新：2026-11-23 04:27（台北時間）
-誰幫忙的：Claude Code（Claude 桌面 App）
-修改摘要：記錄 AGENTS.md 新增的交接規則（公開與私人交接分開）。
+最後更新：2026-12-02 01:22（台北時間）
+誰幫忙的：ChatGPT Codex（GPT-6.2 Sol；Codex 桌面版）
+修改摘要：記錄 EP71 文章及 RSS 封面的發布內容。
 -->
+
+## 最新交接 — 2026-12-02 by Codex（EP71 文章）
+
+- 依 SoundOn 上架資料與節目字幕整理 EP71，從睡前習慣、聖人模式談到紓壓與伴侶關係。三句引言保留節目用語，未署名。
+- 同步 SoundOn、Apple Podcasts、Spotify 單集連結及 `src/assets/episode-covers/ep71.jpeg`（SoundOn RSS 單集封面）。音檔、字幕及 RSS 中繼資料均保留於 repo 外。
+- 文章驗證通過（約 1,330 字、5 節、3 句引言），29 項測試與 86 頁正式建置通過。本文、封面與交接紀錄一併提交發布。
 
 ## 最新交接 — 2026-11-23 by Claude（交接規則：公開與私人分開）
 
