@@ -1,10 +1,27 @@
 # 交接紀錄 (HANDOFF)
 
 <!--
-最後更新：2026-12-02 01:22（台北時間）
-誰幫忙的：ChatGPT Codex（GPT-6.2 Sol；Codex 桌面版）
-修改摘要：記錄 EP71 文章及 RSS 封面的發布內容。
+最後更新：2026-12-03（台北時間）
+誰幫忙的：Grok Bot＋Claude Code（Opus）
+修改摘要：記錄正式站視覺改版（手機 WebGPU、淺色晚霞、深色動態、導覽列／頁尾／收聽平台改版）與三個 bug 修正。
 -->
+
+## 最新交接 — 2026-12-03 by Grok Bot＋Claude Code（正式站改版：手機 WebGPU＋淺色晚霞＋深色動態＋導覽／收聽平台改版）
+
+- 做了什麼（三批合併成一次上線）：
+  - **版面與元件**：導覽列改 sticky＋捲動後毛玻璃（手機／觸控用純色）、目前頁底線、日／月主題鈕與「暫停動態效果」鈕；手機導覽列所有按鈕達 44×44。頁尾改三欄（節目介紹／議題導覽／收聽與社群）＋大字品牌，「內容後臺」「上架工作站」保留為底部小字，開啟方式（新分頁、`data-astro-reload`）不變。首頁新增最新一集大封面卡、議題 01–07、收聽平台大按鈕格；文章頁加可見麵包屑、來賓膠囊、文末「收聽本集」2 欄按鈕格（Spotify 為主要按鈕）。新增元件 `BackgroundFx`、`ScrollAids`（閱讀進度條、回到頂部）、`PlatformButton`；`listen-platforms.ts` 加 `featured`。
+  - **深色背景**：星空改成 BackgroundFx 的三層實體元素（漂移、閃爍、捲動與滑鼠視差）＋極光＋滑鼠光暈；支援 WebGPU 時加畫星雲（`src/scripts/bg-webgpu.js`），**手機也跑**，有 4／5 級自動降階（先降幀率再降解析度，最低一級仍超載就退回 CSS）、看門狗、device lost 重試。首頁 hero 以下區塊捲動淡入。
+  - **淺色背景**：改成晚霞（紫→粉→蜜桃天空、地平線光暈、雲帶、亮色微塵），WebGPU 在淺色也畫，調色盤由 CSS 變數 `--bg-fx-gpu-*` 讀入。淺色文字色加深 6 個以維持 AA 對比（正文最低 4.75:1、大字 4.47:1）。
+  - **首訪預設深色**：`color-scheme` 預設 dark，`theme-color` 依站內主題同步（新增 `--theme-color-meta`）。
+- 修正的 bug：
+  1. **暫停時淺色晚霞仍在動**：晚霞的 `animation` 簡寫寫在暫停規則之後，把 `animation-play-state` 重設回 running。暫停規則已移到 BackgroundFx 所有 animation 規則之後，並加測試鎖順序。
+  2. **swup 換頁後 `data-bg` 從 gpu 被改回 css**：swup 換頁會重跑 BaseHead 的 inline script。已改成已在 gpu 時保留（暫停與減少動態仍優先為 static），並加測試。
+  3. **scroll-driven 動畫在 build 後失效**：build 的 CSS 壓縮器（lightningcss）會把 `animation` 簡寫＋`animation-timeline: view()` 合併成 Chrome 不接受的寫法，閱讀進度條停在 0、視差與淡入不動。全部改成 longhand，並加測試掃 `src/` 所有 `.astro`／`.css`。
+- 重要決策：導覽列由「不 sticky」改為 sticky（取代舊測試斷言）；星空從 `body::before／::after` 搬到 BackgroundFx 元素，`body::before／::after` 現在只在淺色放晚霞天空與光暈；不保留淺色方案切換（只留晚霞）；測試用參數只保留 `?gpu=off`。細節見 `客製化指南.md` 與 `docs/規則沿革.md`。
+- 測試狀態：`npm test` 51/51 通過；`npm run build` 成功產生 86 頁（正式 repo 內容；本機複本因含額外檔案曾顯示 92 頁），無 warning／error；build 後 scroll-driven 規則確認為 longhand；JSON-LD、meta、canonical、sitemap、RSS、llms 產出邏輯未改並已核對。專案沒有 lint。
+- 已知問題：驗證環境沒有實體 GPU 與手機，WebGPU 用軟體模擬，手機實際幀率、耗電、發熱、降階門檻都還沒有真機數據；iOS Safari 沒有 WebGPU，走 CSS 退路（已模擬）；晚霞在 AMOLED／戶外強光下的觀感未看。
+- TODO：Android 真機用 `chrome://inspect` 確認 console 有 `[bg] webgpu: enabled`、`<html data-bg="gpu">`、輸入 `__bg` 看等級；用 10 分鐘看是否發熱，若燙或卡，最小改動是 `background-core.mjs` 的 `BG_TIERS.small` 第一列改 `f: 20`。上線後看一眼閱讀進度條有沒有跟著捲動（確認 Cloudflare build 的 CSS 一樣是 longhand）。請主持人看淺色晚霞是否合適。
+- 已 commit／push，上線後見最新交接。
 
 ## 最新交接 — 2026-12-02 by Codex（EP71 文章）
 

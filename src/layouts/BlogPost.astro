@@ -6,6 +6,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import PlatformButton from '../components/PlatformButton.astro';
 import PodcastCover from '../assets/podcast-cover.jpeg';
 import { TOPICS } from '../data/topics';
 import { PODCAST_NAME, PODCAST_LINKS, SITE_TITLE } from '../consts';
@@ -56,6 +57,26 @@ const effectiveListenLinks = {
 	kkbox: confirmedEpisodeLink('kkbox', listenLinks?.kkbox),
 };
 const hasListenLinks = Object.values(effectiveListenLinks).some(Boolean);
+
+type EpisodeButton = { platform: string; href: string; label?: string; primary?: boolean };
+const isEpisodeButton = (button: EpisodeButton | undefined): button is EpisodeButton => Boolean(button);
+const episodeButton = (platform: string, href?: string, extra: Partial<EpisodeButton> = {}): EpisodeButton | undefined =>
+	href ? { platform, href, ...extra } : undefined;
+// 文章頂部來源說明的收聽按鈕：沿用原本的平台順序。
+const introListenButtons = [
+	episodeButton('SoundOn', effectiveListenLinks.soundon),
+	episodeButton('Spotify', effectiveListenLinks.spotify),
+	episodeButton('Apple Podcasts', effectiveListenLinks.apple),
+	episodeButton('KKBOX', effectiveListenLinks.kkbox),
+].filter(isEpisodeButton);
+// 文末「收聽本集」：Spotify 是唯一的主要按鈕；沒有連結的平台不顯示，影片版來自 frontmatter 的 videoUrl。
+const closingListenButtons = [
+	episodeButton('Spotify', effectiveListenLinks.spotify, { primary: true }),
+	episodeButton('Apple Podcasts', effectiveListenLinks.apple),
+	episodeButton('YouTube', videoUrl, { label: 'YouTube 影片版' }),
+	episodeButton('SoundOn', effectiveListenLinks.soundon),
+	episodeButton('KKBOX', effectiveListenLinks.kkbox),
+].filter(isEpisodeButton);
 const articleImage = heroImage ?? coverImage;
 const isWideImage = articleImage && articleImage.width > articleImage.height;
 const displayEpisodeTitle = episodeTitle
@@ -145,22 +166,31 @@ const breadcrumbJsonLd = JSON.stringify({
 			.hero {
 				max-width: 920px;
 				margin: 0 auto;
-				padding: 3.5rem 1.25rem 2rem;
+				padding: 1.2rem 1.25rem 2rem;
 				text-align: center;
 				border-bottom: 1px dashed var(--border);
 			}
 			.hero h1 {
-				font-size: 2.6rem;
+				font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.6rem);
 				margin: 0 0 1rem;
+				text-wrap: balance;
 			}
 			.hero .date {
 				color: var(--text-muted);
 				font-size: 0.95rem;
 			}
+			/* 來賓資訊：c2b 的膠囊樣式 */
 			.hero .guests {
-				color: var(--text-secondary);
+				display: inline-flex;
+				align-items: center;
+				margin: 1rem 0 0;
+				padding: 0.45rem 1.1rem;
+				border: 1px solid var(--border);
+				border-radius: 999px;
+				background: var(--glass);
+				box-shadow: inset 0 1px 0 var(--hairline-hi);
+				color: var(--text-primary);
 				font-size: 0.95rem;
-				margin-top: 0.4rem;
 			}
 			.cover {
 				margin: 2rem auto 0;
@@ -201,8 +231,8 @@ const breadcrumbJsonLd = JSON.stringify({
 				min-height: 44px;
 				padding: 0.6rem 1rem;
 				box-sizing: border-box;
-				border-radius: var(--radius);
-				background: var(--accent);
+				border-radius: var(--radius-btn);
+				background: var(--btn-primary-bg);
 				color: var(--on-accent);
 				font-weight: 600;
 				text-decoration: none;
@@ -262,7 +292,7 @@ const breadcrumbJsonLd = JSON.stringify({
 				color: var(--text-secondary);
 			}
 			.toc a.active {
-				color: var(--accent);
+				color: var(--accent-text);
 				font-weight: 500;
 				background: var(--accent-light);
 				border-left-color: var(--accent);
@@ -324,7 +354,7 @@ const breadcrumbJsonLd = JSON.stringify({
 			}
 			.taxonomy-link:hover,
 			.taxonomy-tag:hover {
-				color: var(--accent);
+				color: var(--accent-text);
 			}
 
 			/* 頂部：來源說明與主要收聽入口 */
@@ -382,7 +412,7 @@ const breadcrumbJsonLd = JSON.stringify({
 				color: var(--text-primary);
 			}
 			.related a:hover {
-				color: var(--accent);
+				color: var(--accent-text);
 			}
 			.related .related-meta {
 				display: block;
@@ -406,56 +436,123 @@ const breadcrumbJsonLd = JSON.stringify({
 			.topic-guides a {
 				display: inline-block;
 				margin: 0.25rem 0.75rem 0.25rem 0;
-				color: var(--accent-pink);
+				color: var(--accent-text);
 			}
 			.article :global(h2),
 			.article :global(h3) {
 				scroll-margin-top: 6.5rem;
 			}
 
+			/* 頂部來源說明裡的收聽按鈕：c2b 的平台按鈕縮小版（原本白字配品牌色底，Spotify 綠對比不足） */
 			.listen-links {
 				display: flex;
-				gap: 0.6rem;
+				gap: 0.5rem;
 				flex-wrap: wrap;
 			}
-			.listen-links a {
-				display: inline-flex;
-				align-items: center;
-				padding: 0.5rem 1.1rem;
-				border-radius: 999px;
-				font-size: 0.85rem;
-				font-weight: 600;
-				color: #fff;
-				transition: transform 0.15s ease, opacity 0.15s ease;
+			.listen-links :global(.pbtn) {
+				min-height: 46px;
+				padding-block: 0.25rem;
 			}
-			.listen-links a:hover {
-				transform: translateY(-1px);
-				opacity: 0.92;
+			.listen-links :global(.pbtn .pico) {
+				width: 32px;
+				height: 32px;
 			}
-			.btn-soundon { background: var(--platform-soundon); }
-			.btn-spotify { background: var(--platform-spotify); }
-			.btn-apple   { background: var(--platform-apple); }
-			.btn-kkbox   { background: var(--platform-kkbox); }
 			.no-links-notice {
 				color: var(--text-muted);
 				font-size: 0.88rem;
 			}
+			/* 文末「收聽本集」：2 欄格、64px 高按鈕（手機／觸控），Spotify 洋紅主要按鈕 */
 			.closing-listen {
-				margin-top: 1.5rem;
+				margin-top: 2.4rem;
+				padding: clamp(1.3rem, 3vw, 2rem);
+				border: 1px solid var(--border);
+				border-radius: var(--radius-card);
+				background: var(--glass);
+				-webkit-backdrop-filter: blur(10px);
+				backdrop-filter: blur(10px);
+				box-shadow: inset 0 1px 0 var(--hairline-hi), 0 1px 0 var(--hairline-lo);
 				color: var(--text-secondary);
-				font-size: 0.92rem;
 			}
-			.closing-listen p {
+			.closing-kicker {
+				margin: 0 0 0.6rem;
+				color: var(--accent-text);
+				font-size: 0.76rem;
+				font-weight: 700;
+				letter-spacing: 0.12em;
+			}
+			.article .closing-listen h2 {
+				margin: 0.2rem 0 0.6rem;
+				padding: 0;
+				border: 0;
+				color: var(--text-primary);
+				font-size: 1.5rem;
+			}
+			.closing-listen > p:not(.closing-kicker) {
 				margin: 0;
+				font-size: 0.95rem;
 			}
-			.closing-listen .closing-links {
-				margin-top: 0.35rem;
+			.closing-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				margin-top: 1rem;
 			}
-			.closing-listen a {
-				color: var(--accent);
-				font-weight: 500;
-				text-decoration: underline;
-				text-underline-offset: 0.18em;
+			.closing-grid :global(.pbtn) {
+				height: 100%;
+			}
+			/* 平台數為奇數時，最後一顆佔滿一列，避免格狀留下半格空洞 */
+			.closing-grid li:last-child:nth-child(odd) {
+				grid-column: 1 / -1;
+			}
+			@media (max-width: 640px), (pointer: coarse) {
+				.closing-listen {
+					-webkit-backdrop-filter: none;
+					backdrop-filter: none;
+					background: var(--glass-solid);
+				}
+			}
+			@media (max-width: 420px) {
+				.closing-grid :global(.pbtn .pname) {
+					white-space: normal;
+				}
+			}
+
+			/* 麵包屑：與 BreadcrumbList 結構化資料同一組路徑 */
+			.crumbs {
+				max-width: 920px;
+				margin: 0 auto;
+				padding: 1.6rem 1.25rem 0;
+			}
+			.crumbs ol {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.1rem 0.5rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+				color: var(--text-muted);
+				font-size: 0.85rem;
+			}
+			.crumbs li {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				min-width: 0;
+			}
+			.crumbs li + li::before {
+				content: '/';
+				color: var(--border-strong);
+			}
+			.crumbs a {
+				display: inline-flex;
+				align-items: center;
+				min-height: 44px;
+			}
+			.crumbs [aria-current] {
+				max-width: 28ch;
+				overflow: hidden;
+				color: var(--text-secondary);
+				text-overflow: ellipsis;
+				white-space: nowrap;
 			}
 
 			@media (max-width: 1024px) {
@@ -468,10 +565,7 @@ const breadcrumbJsonLd = JSON.stringify({
 			}
 			@media (max-width: 720px) {
 				.hero {
-					padding-top: 2rem;
-				}
-				.hero h1 {
-					font-size: 1.9rem;
+					padding-top: 1rem;
 				}
 			}
 		</style>
@@ -480,6 +574,13 @@ const breadcrumbJsonLd = JSON.stringify({
 	<body>
 		<Header />
 		<main id="main-content" class="transition-swup-fade onload-animation" style="width: 100%; max-width: 100%; padding: 0;">
+			<nav class="crumbs" aria-label="麵包屑">
+				<ol>
+					<li><a class="ulink" href="/">首頁</a></li>
+					<li><a class="ulink" href="/blog/">所有文章</a></li>
+					<li><span aria-current="page">{title}</span></li>
+				</ol>
+			</nav>
 			<article>
 				<div class="hero">
 					<h1>{title}</h1>
@@ -555,10 +656,9 @@ const breadcrumbJsonLd = JSON.stringify({
 								<p class="accuracy-note">AI 整理可能有些許誤差，詳細內容歡迎收聽本集節目：</p>
 								{hasListenLinks ? (
 									<div class="listen-links">
-										{effectiveListenLinks.soundon && <a href={effectiveListenLinks.soundon} target="_blank" rel="noopener noreferrer" class="btn-soundon scale-animation">SoundOn</a>}
-										{effectiveListenLinks.spotify && <a href={effectiveListenLinks.spotify} target="_blank" rel="noopener noreferrer" class="btn-spotify scale-animation">Spotify</a>}
-										{effectiveListenLinks.apple && <a href={effectiveListenLinks.apple} target="_blank" rel="noopener noreferrer" class="btn-apple scale-animation">Apple Podcasts</a>}
-										{effectiveListenLinks.kkbox && <a href={effectiveListenLinks.kkbox} target="_blank" rel="noopener noreferrer" class="btn-kkbox scale-animation">KKBOX</a>}
+										{introListenButtons.map((button) => (
+											<PlatformButton platform={button.platform} href={button.href} />
+										))}
 									</div>
 								) : (
 									<p class="no-links-notice">收聽連結將於整理完成後加入。</p>
@@ -569,21 +669,20 @@ const breadcrumbJsonLd = JSON.stringify({
 						<slot />
 
 						{displayEpisodeTitle && (
-							<div class="closing-listen">
-								{videoUrl && <p>本集也有影片版，歡迎到 <a href={videoUrl} target="_blank" rel="noopener noreferrer">YouTube 觀看完整對談</a>。</p>}
+							<section class="closing-listen" aria-labelledby="closing-listen-title">
+								<p class="closing-kicker">LISTEN</p>
+								<h2 id="closing-listen-title">收聽本集</h2>
 								<p>更多詳細內容，歡迎收聽《新世紀直男戰士》{displayEpisodeTitle}</p>
-								{hasListenLinks && (
-									<p class="closing-links">
-										{effectiveListenLinks.soundon && <a href={effectiveListenLinks.soundon} target="_blank" rel="noopener noreferrer">SoundOn</a>}
-										{effectiveListenLinks.soundon && (effectiveListenLinks.spotify || effectiveListenLinks.apple || effectiveListenLinks.kkbox) && ' ・ '}
-										{effectiveListenLinks.spotify && <a href={effectiveListenLinks.spotify} target="_blank" rel="noopener noreferrer">Spotify</a>}
-										{effectiveListenLinks.spotify && (effectiveListenLinks.apple || effectiveListenLinks.kkbox) && ' ・ '}
-										{effectiveListenLinks.apple && <a href={effectiveListenLinks.apple} target="_blank" rel="noopener noreferrer">Apple Podcasts</a>}
-										{effectiveListenLinks.apple && effectiveListenLinks.kkbox && ' ・ '}
-										{effectiveListenLinks.kkbox && <a href={effectiveListenLinks.kkbox} target="_blank" rel="noopener noreferrer">KKBOX</a>}
-									</p>
+								{closingListenButtons.length > 0 && (
+									<ul class="closing-grid tap-grid" aria-label="本集收聽平台">
+										{closingListenButtons.map((button) => (
+											<li>
+												<PlatformButton platform={button.platform} href={button.href} label={button.label} primary={button.primary} />
+											</li>
+										))}
+									</ul>
 								)}
-							</div>
+							</section>
 						)}
 
 						{relatedPosts.length > 0 && (

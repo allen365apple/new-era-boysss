@@ -155,15 +155,17 @@ const websiteJsonLd = isHome
 	href={new URL('rss.xml', Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
-<meta name="color-scheme" content="dark light" />
-<meta name="theme-color" content="#f7f4f8" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#07080b" media="(prefers-color-scheme: dark)" />
+<!-- 首訪一律深色（不跟隨系統的淺色／深色偏好）；使用者選過淺色後由下方 script 與 Header 同步這兩個 meta -->
+<meta name="color-scheme" content="dark" />
+<!-- 淺色＝晚霞天空頂端色（global.css --theme-color-meta） -->
+<meta name="theme-color" content="#07080b" data-dark="#07080b" data-light="#cfc3ea" />
 {GOOGLE_SITE_VERIFICATION && (
 	<meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
 )}
 
 <script is:inline>
 	(() => {
+		const root = document.documentElement;
 		const applySavedTheme = () => {
 			// 首次進站固定使用深色；只有使用者手動選擇後才讀取已保存的模式。
 			let preference = 'dark';
@@ -171,19 +173,36 @@ const websiteJsonLd = isHome
 				const stored = localStorage.getItem('site-theme');
 				if (stored === 'light' || stored === 'dark') preference = stored;
 			} catch {}
-			document.documentElement.dataset.theme = preference;
-			document.documentElement.dataset.themePreference = preference;
+			root.dataset.theme = preference;
+			root.dataset.themePreference = preference;
+			document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', preference);
+			const themeColor = document.querySelector('meta[name="theme-color"]');
+			if (themeColor) themeColor.content = themeColor.dataset[preference] || themeColor.content;
+		};
+		// 「暫停動態效果」鈕的狀態：首次繪製前就套用，避免動畫先跑一下才停。
+		// 只有使用者按過暫停鈕才會寫入 site-motion，所以 paused 一定是使用者自己的選擇。
+		const applySavedMotion = () => {
+			let motion = 'on';
+			try {
+				if (localStorage.getItem('site-motion') === 'paused') motion = 'paused';
+			} catch {}
+			root.dataset.motion = motion;
+			// 背景狀態機初值（static／css）；WebGPU 成功淡入後才由 bg-webgpu.js 改成 gpu。
+			// swup 換頁（updateHead）會重跑這段：canvas 跨頁還在畫，已是 gpu 就保留，不改回 css。
+			const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			root.dataset.bg = motion === 'paused' || reduce ? 'static' : root.dataset.bg === 'gpu' ? 'gpu' : 'css';
 		};
 
 		applySavedTheme();
+		applySavedMotion();
 	})();
 </script>
 
-<!-- 思源黑體 Noto Sans TC（Google Fonts，CJK 動態子集化） -->
+<!-- 內文思源黑體 Noto Sans TC＋標題思源宋體 Noto Serif TC（只載 700）；Google Fonts，CJK 動態子集化 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-	href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
+	href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap"
 	rel="stylesheet"
 />
 

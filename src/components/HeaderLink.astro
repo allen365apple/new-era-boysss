@@ -10,7 +10,7 @@ const targetPath = normalizePath(href ?? '/');
 const isActive = targetPath === pathname || (targetPath !== '/' && pathname.startsWith(`${targetPath}/`));
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
+<a href={href} class:list={[className, { active: isActive }]} aria-current={isActive ? 'true' : undefined} {...props}>
 	<slot />
 </a>
 <style>

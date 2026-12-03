@@ -1,0 +1,203 @@
+---
+// 閱讀進度條、回到頂部鈕、導覽列 stuck 偵測用的哨兵（c2b 設計，2026-12-03）。
+// 由 Header.astro 輸出在 swup 容器（main）之外：main 有 transform 動畫，fixed 元素放在裡面會跟著 main 定位。
+// 進度條只在文章頁（頁面含 [data-article-body]）顯示，靠 CSS :has() 判斷，swup 換頁不需重新初始化。
+---
+
+<span class="top-sentinel" data-header-sentinel aria-hidden="true"></span>
+<span class="top-sentinel screen-sentinel" data-to-top-sentinel aria-hidden="true"></span>
+<div class="reading-progress" aria-hidden="true"></div>
+<a class="to-top" href="#top" data-to-top data-no-swup aria-label="回到頂部">
+	<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+</a>
+
+<style>
+	.top-sentinel {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 1px;
+		height: 1px;
+		pointer-events: none;
+	}
+	.screen-sentinel {
+		top: 100vh;
+	}
+
+	/* 閱讀進度條：scroll-driven animation；不支援時由下方 script 以 rAF 更新 transform */
+	.reading-progress {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 60;
+		display: none;
+		height: 3px;
+		pointer-events: none;
+		background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+		transform: scaleX(0);
+		transform-origin: 0 50%;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global(:root:has([data-article-body])) .reading-progress {
+			display: block;
+		}
+		@supports (animation-timeline: scroll()) {
+			/* 用 longhand：簡寫＋animation-timeline 會被 build 的 CSS 壓縮合併成 Chrome 不接受的簡寫（第 3 輪 build 才發現） */
+			.reading-progress {
+				animation-name: grow-progress;
+				animation-duration: auto;
+				animation-timing-function: linear;
+				animation-fill-mode: both;
+				animation-timeline: scroll(root);
+			}
+		}
+	}
+	@keyframes grow-progress {
+		from { transform: scaleX(0); }
+		to { transform: scaleX(1); }
+	}
+
+	/* 回到頂部：超過一屏才出現。支援 scroll-state 查詢時純 CSS；否則由 script 加 .is-shown */
+	.to-top {
+		position: fixed;
+		right: max(1rem, env(safe-area-inset-right));
+		bottom: max(1.25rem, env(safe-area-inset-bottom));
+		z-index: 40;
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border: 1px solid var(--border-strong);
+		border-radius: 50%;
+		background: var(--glass-strong);
+		-webkit-backdrop-filter: blur(10px);
+		backdrop-filter: blur(10px);
+		color: var(--text-primary);
+		box-shadow: 0 10px 30px var(--shadow-color), inset 0 1px 0 var(--hairline-hi);
+		visibility: hidden;
+		opacity: 0;
+		transition: opacity 0.3s ease, visibility 0.3s, border-color 0.2s;
+	}
+	.to-top svg {
+		width: 20px;
+		height: 20px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.to-top.is-shown {
+		visibility: visible;
+		opacity: 1;
+	}
+	@supports (container-type: scroll-state) {
+		@container scroll-state(scrollable: top) {
+			.to-top {
+				visibility: visible;
+				opacity: 1;
+			}
+		}
+	}
+	.to-top:hover {
+		color: var(--text-primary);
+		border-color: var(--accent);
+		box-shadow: 0 10px 30px var(--shadow-color), 0 0 22px -4px var(--glow);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.to-top {
+			translate: 0 14px;
+			transition: opacity 0.3s ease, visibility 0.3s, translate 0.4s var(--ease-out-soft), border-color 0.2s, scale 0.12s;
+		}
+		.to-top.is-shown {
+			translate: 0 0;
+		}
+		@supports (container-type: scroll-state) {
+			@container scroll-state(scrollable: top) {
+				.to-top {
+					translate: 0 0;
+				}
+			}
+		}
+		.to-top:active {
+			scale: 0.94;
+		}
+	}
+	/* 手機／觸控：不用即時模糊，改成較不透明的純色 */
+	@media (max-width: 640px), (pointer: coarse) {
+		.to-top {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+			background: var(--glass-solid);
+		}
+	}
+	@media (forced-colors: active) {
+		.to-top {
+			border: 1px solid CanvasText;
+		}
+	}
+</style>
+
+<script>
+	type ScrollAidsWindow = Window & { __newEraScrollAidsReady?: boolean };
+	const scrollAidsWindow = window as ScrollAidsWindow;
+	const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+	// 導覽列 stuck 退路：不支援 scroll-state 查詢時，用哨兵離開視窗判斷。
+	const watchHeaderStuck = () => {
+		if (CSS.supports('container-type', 'scroll-state')) return;
+		const sentinel = document.querySelector('[data-header-sentinel]');
+		if (!sentinel) return;
+		new IntersectionObserver(([entry]) => {
+			document.querySelector('[data-site-header]')?.classList.toggle('is-stuck', !entry.isIntersecting);
+		}).observe(sentinel);
+	};
+
+	// 回到頂部退路：捲過一屏才顯示。
+	const watchToTop = () => {
+		if (CSS.supports('container-type', 'scroll-state')) return;
+		const sentinel = document.querySelector('[data-to-top-sentinel]');
+		const button = document.querySelector('[data-to-top]');
+		if (!sentinel || !button) return;
+		new IntersectionObserver(([entry]) => {
+			button.classList.toggle('is-shown', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+		}).observe(sentinel);
+	};
+
+	// 閱讀進度條退路：不支援 scroll-driven animation 時，以 rAF 節流更新 transform。
+	const watchProgress = () => {
+		if (CSS.supports('animation-timeline', 'scroll()')) return;
+		const bar = document.querySelector<HTMLElement>('.reading-progress');
+		if (!bar) return;
+		let queued = false;
+		addEventListener('scroll', () => {
+			if (queued || reducedMotion.matches) return;
+			queued = true;
+			requestAnimationFrame(() => {
+				queued = false;
+				const max = document.documentElement.scrollHeight - innerHeight;
+				bar.style.transform = `scaleX(${max > 0 ? Math.min(scrollY / max, 1) : 0})`;
+			});
+		}, { passive: true });
+	};
+
+	const scrollToTop = (event: Event) => {
+		const target = event.target;
+		if (!(target instanceof Element) || !target.closest('[data-to-top]')) return;
+		event.preventDefault();
+		scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+		const main = document.getElementById('main-content');
+		if (!main) return;
+		if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+		main.focus({ preventScroll: true });
+	};
+
+	if (!scrollAidsWindow.__newEraScrollAidsReady) {
+		scrollAidsWindow.__newEraScrollAidsReady = true;
+		watchHeaderStuck();
+		watchToTop();
+		watchProgress();
+		document.addEventListener('click', scrollToTop);
+	}
+</script>

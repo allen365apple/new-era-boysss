@@ -7,7 +7,8 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import { PODCAST_LINKS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import PlatformButton from '../components/PlatformButton.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { TOPICS } from '../data/topics';
 import { LISTEN_PLATFORMS } from '../data/listen-platforms';
 
@@ -29,8 +30,6 @@ const floatingKeywords = [
 	{ text: '女性主義', className: 'keyword-5' },
 	{ text: '男性困境', className: 'keyword-6' },
 ];
-
-
 ---
 
 <!doctype html>
@@ -46,7 +45,8 @@ const floatingKeywords = [
 			.cosmic-hero,
 			.latest-section,
 			.topic-section,
-			.recent-section {
+			.recent-section,
+			.listen-section {
 				max-width: 1200px;
 				margin: 0 auto;
 				padding-inline: 1.25rem;
@@ -60,8 +60,11 @@ const floatingKeywords = [
 				grid-template-columns: minmax(0, 1fr) minmax(360px, 1.05fr);
 				min-height: 620px;
 				border: 1px solid var(--border);
-				background: var(--surface-soft);
-				box-shadow: var(--box-shadow);
+				border-radius: var(--radius-xl);
+				background: var(--glass);
+				-webkit-backdrop-filter: blur(6px);
+				backdrop-filter: blur(6px);
+				box-shadow: 0 24px 70px var(--shadow-color), inset 0 1px 0 var(--hairline-hi);
 				overflow: hidden;
 			}
 			.cosmos-art {
@@ -100,17 +103,17 @@ const floatingKeywords = [
 			.keyword {
 				position: absolute;
 				color: var(--hero-keyword);
+				font-family: var(--font-serif);
 				font-weight: 700;
 				letter-spacing: 0.06em;
 				white-space: nowrap;
-				animation: drift-a 7s ease-in-out infinite alternate;
 			}
 			.keyword-1 { left: 30%; top: 11%; font-size: 2.15rem; }
-			.keyword-2 { right: 20%; top: 27%; font-size: 1.8rem; animation-name: drift-b; animation-duration: 8s; }
-			.keyword-3 { left: 22%; top: 42%; font-size: 2.25rem; animation-delay: -2s; }
-			.keyword-4 { right: 22%; top: 56%; font-size: 2rem; animation-name: drift-c; animation-duration: 6.5s; }
-			.keyword-5 { left: 21%; bottom: 18%; font-size: 1.55rem; animation-name: drift-c; animation-delay: -4s; }
-			.keyword-6 { right: 24%; bottom: 6%; font-size: 1.45rem; animation-name: drift-c; animation-delay: -1s; }
+			.keyword-2 { right: 20%; top: 27%; font-size: 1.8rem; }
+			.keyword-3 { left: 22%; top: 42%; font-size: 2.25rem; }
+			.keyword-4 { right: 22%; top: 56%; font-size: 2rem; }
+			.keyword-5 { left: 21%; bottom: 18%; font-size: 1.55rem; }
+			.keyword-6 { right: 24%; bottom: 6%; font-size: 1.45rem; }
 			.hero-copy {
 				display: flex;
 				flex-direction: column;
@@ -121,54 +124,35 @@ const floatingKeywords = [
 				margin: 0 0 1rem;
 				font-size: 0.76rem;
 				font-weight: 700;
-				letter-spacing: 0.1em;
-				color: var(--accent-pink);
+				letter-spacing: 0.12em;
+				color: var(--accent-text);
 				text-transform: uppercase;
 			}
 			.hero-copy h1 {
 				margin: 0 0 1.4rem;
 				font-size: clamp(2rem, 2.65vw, 2.35rem);
-				line-height: 1.12;
+				line-height: 1.18;
 			}
 			.hero-title-line {
 				display: block;
 				white-space: nowrap;
 			}
 			.hero-lead {
-				margin: 0;
+				margin: 0 0 0.8rem;
 				max-width: 34rem;
-				color: var(--text-secondary);
+				color: var(--text-primary);
 				font-size: 1.05rem;
+				font-weight: 500;
 			}
 			.hero-actions {
 				display: flex;
 				flex-wrap: wrap;
 				gap: 0.75rem;
-				margin-top: 2rem;
-			}
-			.hero-actions a,
-			.hero-actions button {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				padding: 0.7rem 1rem;
-				border: 1px solid var(--accent);
-				font-size: 0.9rem;
-				font-weight: 700;
-				border-radius: 0.65rem;
-				font-family: inherit;
-				background: transparent;
-				cursor: pointer;
-			}
-			.hero-actions .primary-action {
-				background: var(--accent);
-				color: var(--on-accent);
-			}
-			.hero-actions .secondary-action {
-				color: var(--text-primary);
+				margin-top: 1.4rem;
 			}
 			.section-heading {
 				padding-bottom: 1.4rem;
+				margin-bottom: 1.6rem;
 				border-bottom: 1px solid var(--border);
 			}
 			.section-heading h2 {
@@ -179,17 +163,52 @@ const floatingKeywords = [
 			}
 			.latest-section,
 			.topic-section,
-			.recent-section {
+			.recent-section,
+			.listen-section {
 				padding-top: 4rem;
 				padding-bottom: 4rem;
 			}
+
+			/* 最新一集：大型封面卡；hover 上浮＋邊框光，滑鼠裝置另有 3D 傾斜與光澤 */
 			.latest-card {
+				position: relative;
+				isolation: isolate;
 				display: grid;
 				grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+				min-height: 460px;
+				overflow: hidden;
+				border: 1px solid var(--border);
+				border-radius: var(--radius-card);
 				color: inherit;
-				background: var(--surface-soft);
-				border-bottom: 1px solid var(--border);
+				background: var(--glass);
+				-webkit-backdrop-filter: blur(10px);
+				backdrop-filter: blur(10px);
+				box-shadow: inset 0 1px 0 var(--hairline-hi), 0 1px 0 var(--hairline-lo);
 				text-decoration: none;
+			}
+			.latest-card::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+				z-index: 3;
+				border-radius: inherit;
+				pointer-events: none;
+				box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 65%, transparent), 0 18px 44px -20px var(--glow);
+				opacity: 0;
+				transition: opacity 0.3s ease;
+			}
+			.latest-card:hover::after {
+				opacity: 1;
+			}
+			.latest-sheen {
+				position: absolute;
+				inset: 0;
+				z-index: 2;
+				pointer-events: none;
+				border-radius: inherit;
+				background: radial-gradient(500px circle at var(--sheen-x, 50%) var(--sheen-y, 50%), var(--card-sheen), transparent 45%);
+				opacity: 0;
+				transition: opacity 0.3s;
 			}
 			.latest-image {
 				min-height: 420px;
@@ -201,10 +220,6 @@ const floatingKeywords = [
 				height: 100%;
 				object-fit: cover;
 				border-radius: 0;
-				transition: transform 0.45s ease;
-			}
-			.latest-card:hover .latest-image img {
-				transform: scale(1.035);
 			}
 			.latest-copy {
 				display: flex;
@@ -212,41 +227,83 @@ const floatingKeywords = [
 				justify-content: center;
 				padding: clamp(1.5rem, 4vw, 3.5rem);
 			}
-			.latest-meta,
-			.latest-date {
-				color: var(--text-muted);
-				font-size: 0.82rem;
-			}
-			.latest-meta {
-				color: var(--accent-pink);
-				font-weight: 700;
+			.latest-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
 			}
 			.latest-copy h3 {
 				margin: 0.75rem 0 1rem;
-				font-size: clamp(1.65rem, 3.2vw, 2.7rem);
+				font-size: clamp(1.65rem, 3.2vw, 2.5rem);
 				color: var(--text-primary);
 			}
 			.latest-description {
 				color: var(--text-secondary);
 			}
+			.latest-date {
+				color: var(--text-muted);
+				font-size: 0.85rem;
+			}
 			.latest-arrow {
+				display: inline-block;
 				margin-top: auto;
 				padding-top: 1rem;
-				color: var(--accent);
+				color: var(--accent-text);
 				font-weight: 700;
 			}
+			@media (prefers-reduced-motion: no-preference) {
+				.latest-card {
+					transition: translate 0.35s var(--ease-out-soft), scale 0.12s;
+				}
+				.latest-card:hover {
+					translate: 0 -3px;
+				}
+				.latest-card:active {
+					scale: 0.985;
+				}
+				.latest-image img {
+					transition: transform 0.45s ease;
+				}
+				.latest-card:hover .latest-image img {
+					transform: scale(1.035);
+				}
+				.latest-arrow {
+					transition: translate 0.25s var(--ease-out-soft);
+				}
+				.latest-card:hover .latest-arrow {
+					translate: 0.3rem 0;
+				}
+			}
+			@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+				.latest-card[data-tilt] {
+					transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+					transition: transform 0.5s var(--ease-out-soft), translate 0.35s var(--ease-out-soft);
+				}
+				.latest-card[data-tilt].is-tilting {
+					transition: transform 0.08s linear;
+				}
+				.latest-card[data-tilt]:hover {
+					translate: 0 0;
+				}
+				.latest-card[data-tilt]:hover .latest-sheen {
+					opacity: 1;
+				}
+			}
+
+			/* 議題 01–07 目錄：hover 沿底邊掃光 */
 			.topic-grid {
 				display: grid;
 				grid-template-columns: repeat(2, minmax(0, 1fr));
-				margin-top: 1.5rem;
 				border-top: 1px solid var(--border);
 			}
 			.topic-link {
+				position: relative;
 				display: grid;
 				grid-template-columns: auto 1fr auto;
 				align-items: center;
-				gap: 1rem;
-				padding: 1.1rem 0.9rem;
+				gap: 0.3rem 1rem;
+				padding: 1.05rem 1rem;
+				overflow: hidden;
 				border-bottom: 1px solid var(--border);
 				color: var(--text-primary);
 			}
@@ -254,41 +311,159 @@ const floatingKeywords = [
 				border-right: 1px solid var(--border);
 			}
 			.topic-number {
-				color: var(--accent-pink);
-				font-size: 0.78rem;
+				min-width: 2ch;
+				color: var(--accent-text);
+				font-family: var(--font-serif);
+				font-size: 0.95rem;
+				font-weight: 700;
+				transition: color 0.2s, text-shadow 0.3s;
+			}
+			.topic-name {
+				font-family: var(--font-serif);
+				font-size: 1.12rem;
+				font-weight: 700;
+			}
+			.topic-description {
+				grid-column: 2 / 3;
+				color: var(--text-muted);
+				font-size: 0.86rem;
+				line-height: 1.6;
 			}
 			.topic-arrow {
-				color: var(--accent);
+				grid-row: 1 / 3;
+				grid-column: 3;
+				color: var(--accent-text);
 			}
 			.topic-link::before {
 				border-radius: 0;
 			}
-			.topic-link:hover .topic-arrow,
-			.latest-card:hover .latest-arrow {
-				transform: translateX(0.3rem);
+			.topic-link::after {
+				content: '';
+				position: absolute;
+				left: 0;
+				bottom: 0;
+				width: 45%;
+				height: 1px;
+				background: linear-gradient(90deg, transparent, var(--accent), transparent);
+				opacity: 0;
+				transform: translateX(-110%);
 			}
-			.topic-arrow,
-			.latest-arrow {
-				transition: color 0.2s ease, transform 0.2s ease;
+			.topic-link:hover .topic-number {
+				text-shadow: 0 0 14px var(--glow);
+			}
+			.topic-link:hover::after {
+				opacity: 1;
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				.topic-arrow {
+					transition: color 0.2s ease, translate 0.25s var(--ease-out-soft);
+				}
+				.topic-link:hover .topic-arrow {
+					translate: 3px -3px;
+				}
+				.topic-link:hover::after {
+					transform: translateX(330%);
+					transition: transform 1s var(--ease-out-soft), opacity 0.2s;
+				}
 			}
 			.recent-grid {
 				display: grid;
 				grid-template-columns: repeat(3, minmax(0, 1fr));
-				gap: 1rem;
-				margin-top: 1.5rem;
+				gap: 1.1rem;
 			}
-			.listen-dialog {
-				border: 1px solid var(--border);
-				border-radius: 1rem;
+
+			/* 收聽區：桌面跑馬燈；手機／觸控／減少動態改成靜態大按鈕格（純 CSS，不需要 JS） */
+			.marquee {
+				position: relative;
+				overflow: hidden;
+				padding-block: 0.5rem;
+				-webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+				mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+			}
+			.marquee-track {
+				display: flex;
+				width: max-content;
+				gap: 0.75rem;
+			}
+			.marquee-track > ul {
+				display: flex;
+				gap: 0.75rem;
+				margin: 0;
 				padding: 0;
+				list-style: none;
+			}
+			.marquee-track :global(.pbtn) {
+				min-width: 220px;
+			}
+			.marquee-copy {
+				display: none;
+			}
+			.marquee-hint {
+				margin: 0.75rem 0 0;
+				color: var(--text-muted);
+				font-size: 0.85rem;
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				.marquee-track > .marquee-copy {
+					display: flex;
+				}
+				.marquee-track {
+					animation: marquee 42s linear infinite;
+				}
+				.marquee:is(:hover, :focus-within) .marquee-track,
+				:global(:root[data-motion='paused']) .marquee-track {
+					animation-play-state: paused;
+				}
+			}
+			@keyframes marquee {
+				to { translate: calc(-50% - 0.375rem) 0; }
+			}
+			@media (max-width: 640px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+				.marquee {
+					overflow: visible;
+					padding-block: 0;
+					-webkit-mask-image: none;
+					mask-image: none;
+				}
+				.marquee-track {
+					display: block;
+					width: auto;
+					animation: none !important;
+					translate: none;
+				}
+				.marquee-track > .marquee-copy {
+					display: none !important;
+				}
+				.marquee-track > .tap-grid {
+					display: grid;
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+				.marquee-track :global(.pbtn) {
+					min-width: 0;
+				}
+				.marquee-hint {
+					display: none;
+				}
+			}
+			@media (max-width: 640px) {
+				.marquee-track > .tap-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+
+			.listen-dialog {
+				width: min(92vw, 440px);
+				padding: 0;
+				border: 1px solid var(--border-strong);
+				border-radius: var(--radius-card);
 				background: var(--surface-soft);
 				color: var(--text-primary);
-				width: min(92vw, 420px);
-				box-shadow: var(--box-shadow);
+				box-shadow: 0 24px 70px var(--shadow-color);
 			}
 			.listen-dialog::backdrop {
-				background: rgba(6, 8, 20, 0.62);
-				backdrop-filter: blur(3px);
+				background: var(--dialog-backdrop);
+				-webkit-backdrop-filter: blur(6px);
+				backdrop-filter: blur(6px);
 			}
 			.listen-panel {
 				padding: 1.25rem 1.25rem 1.5rem;
@@ -303,72 +478,39 @@ const floatingKeywords = [
 				margin: 0;
 				padding: 0;
 				border: 0;
-				font-size: 1.15rem;
+				font-size: 1.2rem;
 			}
 			.listen-close {
+				display: inline-grid;
+				place-items: center;
+				min-width: 44px;
+				height: 44px;
 				border: 0;
+				border-radius: 10px;
 				background: transparent;
 				color: var(--text-muted);
+				font-family: inherit;
 				font-size: 1.1rem;
 				line-height: 1;
-				padding: 0.3rem 0.45rem;
-				border-radius: 0.4rem;
 				cursor: pointer;
-				font-family: inherit;
 			}
 			.listen-close:hover {
 				color: var(--text-primary);
 				background: var(--surface-raised);
 			}
-			.listen-list {
-				list-style: none;
-				margin: 0;
-				padding: 0;
-				display: flex;
-				flex-direction: column;
-				gap: 0.55rem;
-			}
-			.listen-list a {
-				display: flex;
-				align-items: center;
-				gap: 0.85rem;
-				padding: 0.65rem 0.85rem;
-				border: 1px solid var(--border);
-				border-radius: 0.7rem;
-				color: var(--text-primary);
-				text-decoration: none;
-				transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
-			}
-			.listen-list a:hover {
-				border-color: var(--accent);
-				background: var(--surface-raised);
-				transform: translateY(-1px);
-			}
-			.listen-icon {
-				display: inline-flex;
-				width: 2rem;
-				height: 2rem;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-			}
-			.listen-icon :global(svg) {
-				width: 100%;
-				height: 100%;
-			}
-			.listen-icon :global(img) {
-				width: 100%;
-				height: 100%;
-				object-fit: cover;
-				border-radius: 0.45rem;
-			}
-			.listen-name {
-				flex: 1;
-				font-weight: 700;
-				font-size: 0.98rem;
-			}
-			.listen-go {
-				color: var(--text-muted);
+
+			@media (prefers-reduced-motion: no-preference) {
+				.keyword {
+					animation: drift-a 7s ease-in-out infinite alternate;
+				}
+				.keyword-2 { animation-name: drift-b; animation-duration: 8s; }
+				.keyword-3 { animation-delay: -2s; }
+				.keyword-4 { animation-name: drift-c; animation-duration: 6.5s; }
+				.keyword-5 { animation-name: drift-c; animation-delay: -4s; }
+				.keyword-6 { animation-name: drift-c; animation-delay: -1s; }
+				:global(:root[data-motion='paused']) .keyword {
+					animation-play-state: paused;
+				}
 			}
 			@keyframes drift-a {
 				from { transform: translate3d(-4px, -3px, 0) rotate(-1deg); }
@@ -381,6 +523,15 @@ const floatingKeywords = [
 			@keyframes drift-c {
 				from { transform: translate3d(-4px, 5px, 0); }
 				to { transform: translate3d(6px, -5px, 0); }
+			}
+			/* 手機／觸控：大面積 backdrop-filter 改成較不透明的純色，降低捲動合成成本 */
+			@media (max-width: 640px), (pointer: coarse) {
+				.hero-frame,
+				.latest-card {
+					-webkit-backdrop-filter: none;
+					backdrop-filter: none;
+					background: var(--glass-solid);
+				}
 			}
 			@media (max-width: 860px) {
 				.hero-frame,
@@ -404,7 +555,8 @@ const floatingKeywords = [
 				.cosmic-hero,
 				.latest-section,
 				.topic-section,
-				.recent-section {
+				.recent-section,
+				.listen-section {
 					padding-inline: 0.85rem;
 				}
 				.cosmic-hero {
@@ -426,7 +578,6 @@ const floatingKeywords = [
 				.keyword-4 { font-size: 1.4rem; }
 				.keyword-5 { font-size: 1.02rem; }
 				.keyword-6 { font-size: 0.98rem; }
-				.section-heading,
 				.topic-grid {
 					grid-template-columns: 1fr;
 				}
@@ -443,10 +594,14 @@ const floatingKeywords = [
 					/* 手機上解除強制不換行，避免系統字體放大時標題撐破容器、頂到邊 */
 					white-space: normal;
 				}
+				.hero-actions :global(.btn) {
+					flex: 1 1 auto;
+				}
 			}
-			@media (prefers-reduced-motion: reduce) {
-				.keyword {
-					animation: none;
+			@media (forced-colors: active) {
+				.latest-card,
+				.hero-frame {
+					border: 1px solid CanvasText;
 				}
 			}
 		</style>
@@ -454,6 +609,7 @@ const floatingKeywords = [
 	<body>
 		<Header />
 		<main id="main-content" class="home-main transition-swup-fade onload-animation">
+			{/* 首屏 hero 不加 data-reveal（LCP）；以下各區塊捲動到才淡入，樣式在 global.css，沒有 JS 也可見 */}
 			<section class="cosmic-hero">
 				<div class="hero-frame">
 					<div class="cosmos-art" role="img" aria-label="直男、性別、父權、女權、女性主義與男性困境等關鍵字在八角形中漂浮">
@@ -468,29 +624,33 @@ const floatingKeywords = [
 					<div class="hero-copy">
 						<h1><span class="hero-title-line">台灣第一個由直男視角出發的</span><span class="hero-title-line">性別 Podcast</span></h1>
 						<p class="hero-lead">關於性別的煩惱與矛盾，我們在這裡聊</p>
-						<p>《新世紀直男戰士》由柏文、孝成、博志、沁儒共同主持，從生活故事聊性別平等、情感與男性困境。<a href="/about/#主持人是誰">認識主持人 ↗</a></p>
+						<p>《新世紀直男戰士》由柏文、孝成、博志、沁儒共同主持，從生活故事聊性別平等、情感與男性困境。<a class="tlink" href="/about/#主持人是誰">認識主持人</a></p>
 						<div class="hero-actions">
-							{latestPost && <a class="primary-action scale-animation" href={`/blog/${latestPost.id}/`}>閱讀最新文章 ↗</a>}
-							<button type="button" class="secondary-action expand-animation scale-animation" data-listen-open aria-haspopup="dialog" aria-controls="listen-dialog">收聽 Podcast</button>
+							{latestPost && <a class="btn btn-primary" href={`/blog/${latestPost.id}/`}>閱讀最新文章 <span class="arr" aria-hidden="true">→</span></a>}
+							<button type="button" class="btn btn-secondary" data-listen-open aria-haspopup="dialog" aria-controls="listen-dialog">收聽 Podcast <span class="arr" aria-hidden="true">→</span></button>
 						</div>
 					</div>
 				</div>
 			</section>
 
 			{latestPost && (
-				<section class="latest-section" aria-labelledby="latest-heading">
+				<section class="latest-section" aria-labelledby="latest-heading" data-reveal>
 					<div class="section-heading">
 						<div>
 							<p class="section-kicker">LATEST EPISODE</p>
 							<h2 id="latest-heading">最新一集</h2>
 						</div>
 					</div>
-					<a class="latest-card scale-animation" href={`/blog/${latestPost.id}/`}>
+					<a class="latest-card" href={`/blog/${latestPost.id}/`} data-tilt>
+						<span class="latest-sheen" aria-hidden="true"></span>
 						<div class="latest-image">
 							<Image width={720} height={720} widths={[360, 540, 720]} sizes="(max-width: 860px) 92vw, 720px" src={latestImage} alt={latestPost.data.title} />
 						</div>
 						<div class="latest-copy">
-							<span class="latest-meta">{latestPost.data.episode ?? '最新文章'}{latestPost.data.topics?.length ? `・${latestPost.data.topics.join('／')}` : ''}</span>
+							<div class="latest-tags">
+								<span class="chip chip-ep">{latestPost.data.episode ?? '最新文章'}</span>
+								{latestPost.data.topics?.map((topic) => <span class="chip">{topic}</span>)}
+							</div>
 							<h3>{latestPost.data.title}</h3>
 							<p class="latest-description">{latestPost.data.description}</p>
 							<span class="latest-date"><FormattedDate date={latestPost.data.pubDate} /></span>
@@ -501,7 +661,7 @@ const floatingKeywords = [
 			)}
 
 			{recentPosts.length > 0 && (
-				<section class="recent-section" aria-labelledby="recent-heading">
+				<section class="recent-section" aria-labelledby="recent-heading" data-reveal>
 					<div class="section-heading">
 						<div>
 							<p class="section-kicker">RECENT ARTICLES</p>
@@ -514,7 +674,7 @@ const floatingKeywords = [
 				</section>
 			)}
 
-			<section class="topic-section" aria-labelledby="topic-heading">
+			<section class="topic-section" aria-labelledby="topic-heading" data-reveal>
 				<div class="section-heading">
 					<div>
 						<p class="section-kicker">SEVEN QUESTIONS</p>
@@ -525,11 +685,36 @@ const floatingKeywords = [
 					{TOPICS.map((topic, index) => (
 						<a class="topic-link expand-animation scale-animation" href={`/topics/${topic.slug}/`}>
 							<span class="topic-number">{String(index + 1).padStart(2, '0')}</span>
-							<span>{topic.name}</span>
-							<span class="topic-arrow">↗</span>
+							<span class="topic-name">{topic.name}</span>
+							<span class="topic-arrow" aria-hidden="true">↗</span>
+							<span class="topic-description">{topic.description}</span>
 						</a>
 					))}
 				</nav>
+			</section>
+
+			<section class="listen-section" aria-labelledby="listen-heading" data-reveal>
+				<div class="section-heading">
+					<div>
+						<p class="section-kicker">LISTEN</p>
+						<h2 id="listen-heading">在這裡收聽</h2>
+					</div>
+				</div>
+				<div class="marquee">
+					<div class="marquee-track">
+						<ul class="tap-grid" aria-label="收聽平台">
+							{LISTEN_PLATFORMS.map((platform) => (
+								<li><PlatformButton platform={platform.name} featured={platform.featured} /></li>
+							))}
+						</ul>
+						<ul class="marquee-copy" aria-hidden="true">
+							{LISTEN_PLATFORMS.map((platform) => (
+								<li><PlatformButton platform={platform.name} featured={platform.featured} inert /></li>
+							))}
+						</ul>
+					</div>
+				</div>
+				<p class="marquee-hint">滑鼠移入或鍵盤聚焦時會停住；也可以用導覽列的「暫停動態效果」。</p>
 			</section>
 
 			<dialog class="listen-dialog" id="listen-dialog" aria-labelledby="listen-title">
@@ -538,38 +723,14 @@ const floatingKeywords = [
 						<h2 id="listen-title">在這裡收聽</h2>
 						<button type="button" class="listen-close" data-listen-close aria-label="關閉">✕</button>
 					</div>
-					<ul class="listen-list">
-						{LISTEN_PLATFORMS.map((p) => (
-							<li>
-								<a href={p.url} target="_blank" rel="noopener noreferrer">
-									<span class="listen-icon" style={p.color ? `color:${p.color}` : undefined}>
-										{p.icon ? <Fragment set:html={p.icon} /> : <Image src={p.img} width={72} height={72} alt="" />}
-									</span>
-									<span class="listen-name">{p.name}</span>
-									<span class="listen-go" aria-hidden="true">↗</span>
-								</a>
-							</li>
+					<ul class="tap-grid">
+						{LISTEN_PLATFORMS.map((platform) => (
+							<li><PlatformButton platform={platform.name} featured={platform.featured} /></li>
 						))}
 					</ul>
 				</div>
 			</dialog>
 		</main>
 		<Footer />
-		<script>
-			const setupListenDialog = () => {
-				const dialog = document.getElementById('listen-dialog') as HTMLDialogElement | null;
-				if (!dialog) return;
-				document.querySelectorAll('[data-listen-open]').forEach((btn) =>
-					btn.addEventListener('click', () => dialog.showModal()),
-				);
-				dialog.querySelector('[data-listen-close]')?.addEventListener('click', () => dialog.close());
-				dialog.addEventListener('click', (event) => {
-					if (event.target === dialog) dialog.close();
-				});
-			};
-
-			setupListenDialog();
-			document.addEventListener('astro:page-load', setupListenDialog);
-		</script>
 	</body>
 </html>

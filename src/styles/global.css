@@ -23,7 +23,7 @@
 
 	--text-primary: #f4f0e8;
 	--text-secondary: #c7c5cc;
-	--text-muted: #92929e;
+	--text-muted: #9a9aa6;
 
 	--surface: #07080b;
 	--surface-soft: #11131a;
@@ -73,6 +73,12 @@
 		radial-gradient(circle at 49% 9%, var(--star-core) 0 0.75px, var(--star-soft) 1.5px, transparent 5px),
 		radial-gradient(circle at 64% 40%, var(--star-core) 0 0.8px, var(--star-pink-glow) 1.6px, transparent 5.5px),
 		radial-gradient(circle at 97% 37%, var(--star-core) 0 0.7px, var(--star-soft) 1.45px, transparent 4.5px);
+	/* 近景星點（BackgroundFx .sky-near）；淺色晚霞換成亮色微塵 */
+	--top-starfield-near:
+		radial-gradient(circle at 18% 22%, var(--star-core) 0 1.1px, var(--star-pink-glow) 2.2px, transparent 7px),
+		radial-gradient(circle at 63% 15%, var(--star-core) 0 1px, var(--star-blue-glow) 2px, transparent 6px),
+		radial-gradient(circle at 86% 42%, var(--star-core) 0 1.2px, var(--star-pink-glow) 2.4px, transparent 7px),
+		radial-gradient(circle at 38% 60%, var(--star-core) 0 0.9px, var(--star-soft) 1.8px, transparent 6px);
 	--top-starfield-mask: linear-gradient(to bottom, #000 0%, #000 54%, rgba(0, 0, 0, 0.72) 72%, transparent 100%);
 	--hero-gradient: linear-gradient(145deg, rgba(244, 240, 232, 0.9) 2%, rgba(135, 158, 227, 0.88) 52%, rgba(255, 117, 189, 0.88) 100%);
 	--hero-keyword: rgba(255, 255, 255, 0.28);
@@ -93,6 +99,49 @@
 	--platform-apple: #a855f7;
 	--platform-kkbox: #009fcc;
 
+	/* c2b 設計（2026-12-03）：洋紅是唯一點綴色；文字用的洋紅與按鈕底色分開，兩種模式都維持 ≥4.5:1 */
+	--accent-text: #ff75bd;
+	--btn-primary-bg: #ff75bd;
+	--btn-primary-hover: #ff8fca;
+	--focus-ring: #ffa3d2;
+	--chip-bg: rgba(255, 255, 255, 0.05);
+	--chip-border: rgba(255, 255, 255, 0.09);
+	--glass: rgba(20, 22, 31, 0.58);
+	--glass-strong: rgba(17, 19, 26, 0.82);
+	--glass-solid: rgba(18, 20, 28, 0.9);
+	--header-glass: rgba(9, 10, 15, 0.6);
+	--header-solid: rgba(9, 10, 15, 0.92);
+	--hairline-hi: rgba(255, 255, 255, 0.06);
+	--hairline-lo: rgba(0, 0, 0, 0.4);
+	--shadow-color: rgba(0, 0, 0, 0.34);
+	--glow: rgba(255, 117, 189, 0.42);
+	--card-sheen: rgba(255, 255, 255, 0.08);
+	/* 背景特效（第 3 輪）：三團極光、滑鼠光暈。深色值＝原本的極光色，深色外觀不變 */
+	--bg-fx-a1: rgba(255, 92, 175, 0.17);
+	--bg-fx-a2: rgba(130, 170, 255, 0.12);
+	--bg-fx-a3: rgba(186, 142, 232, 0.12);
+	--glow-soft: rgba(255, 117, 189, 0.13);
+	--meteor-color: rgba(255, 255, 255, 0.9);
+	/* 第 4 輪：WebGPU 調色盤（bg-webgpu.js 讀成 shader uniform，主題切換時重讀）。
+	   深色＝星雲洋紅／星雲電藍／（深色未用）／星點色，等於第 3 輪 shader 內的常數，深色外觀不變 */
+	--bg-fx-gpu-a: #ff4dad;
+	--bg-fx-gpu-b: #4278ff;
+	--bg-fx-gpu-glow: #ff4dad;
+	--bg-fx-gpu-spark: #e0ebff;
+	/* 瀏覽器網址列顏色（theme-color meta，Header 切換主題時讀這個值） */
+	--theme-color-meta: #07080b;
+	/* 文章頁「收聽本集」的 Spotify 主要按鈕（洋紅漸層） */
+	--listen-primary-start: #ff75bd;
+	--listen-primary-end: #ff4fa3;
+	--listen-primary-text: #05060a;
+	--listen-primary-active: #ff4fa3;
+	--listen-primary-active-border: #ffb5da;
+	--listen-icon-plate: #0b0c10;
+	--ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--radius-btn: 12px;
+	--radius-card: 16px;
+	--radius-xl: 20px;
+
 	/* Fuwari 導覽列與按鈕互動變數（MIT，來源見 THIRD_PARTY_NOTICES.md） */
 	--radius-large: 1rem;
 	--card-bg: #171a23;
@@ -106,7 +155,9 @@
 
 	/* 字體 — 思源黑體 Noto Sans TC 為主 */
 	--font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC",
-		"Microsoft JhengHei", "Segoe UI", system-ui, sans-serif;
+		"Microsoft JhengHei", "Noto Sans CJK TC", "Segoe UI", system-ui, sans-serif;
+	/* 標題 — 思源宋體 Noto Serif TC（只載 700），載入前退回系統宋體／明體 */
+	--font-serif: "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif;
 
 	/* 版面 */
 	--radius: 8px;
@@ -131,15 +182,15 @@
 	--accent-pink-light: #f9ddeb;
 	--accent-blue: #536bd7;
 	--accent-blue-light: #e5e9ff;
-	--heading-secondary: #536bd7;
-	--heading-tertiary: #c72f76;
+	--heading-secondary: #3a4bb0;
+	--heading-tertiary: #962058;
 	--title-gradient: linear-gradient(100deg, #d83f87 8%, #9164c9 48%, #536bd7 92%);
 	--topic-chip-background: #e7eaff;
-	--topic-chip-text: #4659b9;
+	--topic-chip-text: #36469f;
 	--on-accent: #ffffff;
 	--text-primary: #28242d;
-	--text-secondary: #514b58;
-	--text-muted: #7f7785;
+	--text-secondary: #463f4d;
+	--text-muted: #524a59;
 	--surface: #f7f4f8;
 	--surface-soft: #ffffff;
 	--surface-raised: #f0ecf4;
@@ -153,10 +204,9 @@
 	--star-pink: rgba(216, 63, 135, 0.14);
 	--star-blue-glow: rgba(83, 107, 215, 0.19);
 	--star-pink-glow: rgba(216, 63, 135, 0.16);
-	--page-background:
-		radial-gradient(circle at 12% 0%, rgba(83, 107, 215, 0.1), transparent 34rem),
-		radial-gradient(circle at 88% 4%, rgba(216, 63, 135, 0.09), transparent 36rem),
-		linear-gradient(180deg, #f1edf7 0%, #f8f5fa 34rem, #ffffff 76rem, #ffffff 100%);
+	/* 第 4 輪淺色晚霞：真正的天空是 BackgroundFx 固定在視窗上的 body::before（--bg-fx-sky）；
+	   這裡只是它底下的中間色（回彈捲動、天空尚未繪製時看到的顏色） */
+	--page-background: #e7c2db;
 	--page-background-size: auto;
 	--page-background-position: 0 0;
 	--page-background-attachment: scroll;
@@ -177,6 +227,90 @@
 	--search-background-hover: rgba(24, 20, 28, 0.06);
 	--image-hover-overlay: rgba(25, 18, 32, 0.28);
 	--tag-hover-shadow: 0 8px 22px rgba(83, 107, 215, 0.13);
+	--hero-keyword: rgba(255, 255, 255, 0.5);
+
+	--accent-text: #962058;
+	--btn-primary-bg: #c42f74;
+	--btn-primary-hover: #ad2664;
+	--focus-ring: #a3245f;
+	--chip-bg: rgba(83, 107, 215, 0.07);
+	--chip-border: rgba(83, 107, 215, 0.18);
+	--glass: rgba(255, 255, 255, 0.66);
+	--glass-strong: rgba(255, 255, 255, 0.86);
+	--glass-solid: rgba(255, 255, 255, 0.9);
+	--header-glass: rgba(247, 244, 248, 0.7);
+	--header-solid: rgba(247, 244, 248, 0.94);
+	--hairline-hi: rgba(255, 255, 255, 0.95);
+	--hairline-lo: rgba(52, 42, 58, 0.06);
+	--shadow-color: rgba(76, 55, 88, 0.14);
+	--glow: rgba(216, 63, 135, 0.3);
+	--card-sheen: rgba(255, 255, 255, 0.35);
+	/* 第 4 輪淺色背景「晚霞」（取代第 3 輪方案 A）：紫→粉→蜜桃的天空、地平線暖光、三條雲帶、亮色微塵。
+	   全部比天空亮（發光感），不會出現深色斑點。文字色已依天空最暗處 #cfc3ea 加深（見客製化指南） */
+	--bg-fx-sky: linear-gradient(180deg, #cfc3ea 0%, #dcc0e4 28%, #ebc1d8 55%, #f5c8cb 78%, #f9d4bd 100%);
+	--bg-fx-horizon: rgba(255, 220, 170, 0.72);
+	--bg-fx-horizon2: rgba(255, 200, 218, 0.5);
+	/* 三條雲帶（BackgroundFx 的 aurora-a/b/c；深色時是極光） */
+	--bg-fx-a1: rgba(255, 230, 240, 0.62);
+	--bg-fx-a2: rgba(242, 228, 253, 0.58);
+	--bg-fx-a3: rgba(255, 232, 208, 0.58);
+	/* WebGPU 晚霞：雲粉／雲紫／地平線暖金／微塵白金 */
+	--bg-fx-gpu-a: #ffd6e4;
+	--bg-fx-gpu-b: #eadbfa;
+	--bg-fx-gpu-glow: #ffd8a6;
+	--bg-fx-gpu-spark: #fff8ea;
+	/* 微塵粒子：核心（p1／p2）＋極小柔邊（p1h／p2h），核心 ≤1.8px */
+	--bg-fx-p1: rgba(255, 253, 244, 1);
+	--bg-fx-p1h: rgba(255, 228, 178, 0.55);
+	--bg-fx-p2: rgba(255, 247, 252, 0.96);
+	--bg-fx-p2h: rgba(250, 214, 240, 0.5);
+	--top-starfield-background:
+		radial-gradient(circle at 19px 23px, var(--bg-fx-p1) 0 0.55px, var(--bg-fx-p1h) 0.9px, transparent 2.1px),
+		radial-gradient(circle at 73px 41px, var(--bg-fx-p2) 0 0.55px, var(--bg-fx-p2h) 0.9px, transparent 2.1px),
+		radial-gradient(circle at 37px 109px, var(--bg-fx-p1) 0 0.55px, var(--bg-fx-p1h) 0.9px, transparent 2.1px),
+		radial-gradient(circle at 151px 67px, var(--bg-fx-p2) 0 0.55px, var(--bg-fx-p2h) 0.9px, transparent 2.1px),
+		radial-gradient(circle at 211px 173px, var(--bg-fx-p1) 0 0.55px, var(--bg-fx-p1h) 0.9px, transparent 2.1px),
+		radial-gradient(circle at 89px 197px, var(--bg-fx-p2) 0 0.55px, var(--bg-fx-p2h) 0.9px, transparent 2.1px),
+		radial-gradient(circle at 127px 131px, var(--bg-fx-p1) 0 0.55px, var(--bg-fx-p1h) 0.9px, transparent 2.1px),
+		radial-gradient(circle at 179px 29px, var(--bg-fx-p2) 0 0.55px, var(--bg-fx-p2h) 0.9px, transparent 2.1px);
+	--top-starfield-size: 181px 173px, 263px 241px, 331px 293px, 419px 367px, 503px 431px, 607px 521px, 293px 271px, 457px 389px;
+	--top-starfield-position: 0 0;
+	--top-starfield-glow:
+		radial-gradient(circle at 8% 17%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 24% 7%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 41% 24%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 57% 11%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 72% 31%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 91% 13%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 33% 43%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 83% 48%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 15% 33%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 49% 9%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 64% 40%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 97% 37%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 12% 62%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 46% 71%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 78% 66%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 27% 86%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 88% 82%, var(--bg-fx-p1) 0 0.7px, var(--bg-fx-p1h) 1.15px, transparent 2.6px),
+		radial-gradient(circle at 58% 92%, var(--bg-fx-p2) 0 0.7px, var(--bg-fx-p2h) 1.15px, transparent 2.6px);
+	--top-starfield-near:
+		radial-gradient(circle at 18% 22%, var(--bg-fx-p1) 0 0.9px, var(--bg-fx-p1h) 1.5px, transparent 3.4px),
+		radial-gradient(circle at 63% 15%, var(--bg-fx-p2) 0 0.9px, var(--bg-fx-p2h) 1.5px, transparent 3.4px),
+		radial-gradient(circle at 86% 42%, var(--bg-fx-p1) 0 0.9px, var(--bg-fx-p1h) 1.5px, transparent 3.4px),
+		radial-gradient(circle at 38% 60%, var(--bg-fx-p2) 0 0.9px, var(--bg-fx-p2h) 1.5px, transparent 3.4px),
+		radial-gradient(circle at 9% 78%, var(--bg-fx-p1) 0 0.9px, var(--bg-fx-p1h) 1.5px, transparent 3.4px),
+		radial-gradient(circle at 71% 84%, var(--bg-fx-p2) 0 0.9px, var(--bg-fx-p2h) 1.5px, transparent 3.4px);
+	/* 晚霞微塵布滿整個畫面（固定在視窗上），不需要往下淡出的遮罩 */
+	--top-starfield-mask: none;
+	--theme-color-meta: #cfc3ea;
+	--glow-soft: rgba(216, 63, 135, 0.1);
+	--meteor-color: rgba(216, 63, 135, 0.5);
+	--listen-primary-start: #c72f76;
+	--listen-primary-end: #b02a6a;
+	--listen-primary-text: #ffffff;
+	--listen-primary-active: #9f2862;
+	--listen-primary-active-border: #7d1f4d;
 }
 
 * {
@@ -185,6 +319,10 @@
 
 html {
 	scroll-behavior: smooth;
+	/* 導覽列改為 sticky，錨點跳轉要讓出導覽列高度 */
+	scroll-padding-top: 6rem;
+	/* 讓回到頂部鈕能用 scroll-state(scrollable: top) 判斷是否已往下捲 */
+	container-type: scroll-state;
 }
 
 body {
@@ -208,60 +346,14 @@ body {
 	transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* 星空只停留在頁面上方，往下閱讀時自然淡出，不形成規則點陣。 */
-body::before,
-body::after {
-	content: '';
-	position: absolute;
-	z-index: 0;
-	top: 0;
-	right: 0;
-	left: 0;
-	height: 920px;
-	pointer-events: none;
-	-webkit-mask-image: var(--top-starfield-mask);
-	mask-image: var(--top-starfield-mask);
-}
-
-body::before {
-	background: var(--top-starfield-background);
-	background-size: var(--top-starfield-size);
-	background-position: var(--top-starfield-position);
-	opacity: 0.96;
-	animation: starfield-drift 14s ease-in-out infinite alternate;
-}
-
-body::after {
-	background: var(--top-starfield-glow);
-	opacity: 0.96;
-	animation: starfield-twinkle 7s ease-in-out infinite alternate;
-}
+/* 星空（遠景密星、亮星、近景星）、極光、流星都在 BackgroundFx.astro；
+   第 3 輪起遠景兩層從 body::before／::after 搬成實體元素，才能各自做滑鼠視差與漂移。 */
 
 body > header,
 body > main,
 body > footer {
 	position: relative;
 	z-index: 1;
-}
-
-@keyframes starfield-drift {
-	from {
-		opacity: 0.82;
-		transform: translate3d(0, 0, 0);
-	}
-	to {
-		opacity: 1;
-		transform: translate3d(0, 6px, 0);
-	}
-}
-
-@keyframes starfield-twinkle {
-	from {
-		opacity: 0.72;
-	}
-	to {
-		opacity: 1;
-	}
 }
 
 main {
@@ -282,6 +374,13 @@ h6 {
 	line-height: 1.25;
 	font-weight: 700;
 	letter-spacing: -0.02em;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--font-serif);
+	letter-spacing: -0.01em;
+	text-wrap: balance;
 }
 h1 {
 	font-size: 2.5rem;
@@ -310,10 +409,11 @@ h4 {
 
 p {
 	margin: 0 0 1.4rem;
+	text-wrap: pretty;
 }
 
 a {
-	color: var(--accent);
+	color: var(--accent-text);
 	text-decoration: none;
 	transition: color 0.15s ease;
 }
@@ -358,7 +458,7 @@ a:hover {
 a:focus-visible,
 button:focus-visible,
 [tabindex]:focus-visible {
-	outline: 3px solid var(--accent);
+	outline: 3px solid var(--focus-ring);
 	outline-offset: 3px;
 }
 
@@ -442,6 +542,416 @@ html.is-animating .transition-swup-fade {
 	animation: 300ms fade-in-up forwards;
 }
 
+/* ══ c2b 共用元件（2026-12-03）：按鈕、收聽平台按鈕、議題 chip、連結底線 ══
+   只引用上方變數；所有位移／縮放動畫都包在 prefers-reduced-motion: no-preference 裡。 */
+
+/* 主要／次要按鈕：每區只有一顆洋紅主要按鈕 */
+.btn {
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.55rem;
+	min-height: 48px;
+	padding: 0 1.3rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius-btn);
+	font: 700 0.95rem/1.2 var(--font-sans);
+	text-decoration: none;
+	cursor: pointer;
+	transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+.btn .arr {
+	display: inline-block;
+}
+.btn-primary {
+	background: var(--btn-primary-bg);
+	color: var(--on-accent);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.btn-primary::after {
+	content: '';
+	position: absolute;
+	inset: -1px;
+	z-index: -1;
+	border-radius: inherit;
+	box-shadow: 0 0 0 1px var(--accent), 0 12px 32px -8px var(--glow), 0 0 24px -4px var(--glow);
+	opacity: 0;
+	transition: opacity 0.25s ease;
+}
+.btn-primary:hover {
+	background: var(--btn-primary-hover);
+	color: var(--on-accent);
+}
+.btn-primary:hover::after {
+	opacity: 1;
+}
+.btn-primary:active {
+	background: var(--accent-strong);
+}
+.btn-secondary {
+	background: transparent;
+	color: var(--text-primary);
+	border-color: var(--border-strong);
+	box-shadow: inset 0 1px 0 var(--hairline-hi);
+}
+.btn-secondary::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: var(--accent-light);
+	opacity: 0;
+	transform-origin: left center;
+	transition: opacity 0.2s;
+}
+.btn-secondary:hover {
+	border-color: var(--accent);
+	color: var(--text-primary);
+}
+.btn-secondary:hover::before {
+	opacity: 1;
+}
+.btn-secondary:active::before {
+	opacity: 0.7;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.btn {
+		transition: color 0.2s, background-color 0.2s, border-color 0.2s, scale 0.12s ease;
+	}
+	.btn .arr {
+		transition: translate 0.25s var(--ease-out-soft);
+	}
+	.btn:hover .arr {
+		translate: 4px 0;
+	}
+	.btn:hover .arr.ne {
+		translate: 3px -3px;
+	}
+	.btn-secondary::before {
+		transform: scaleX(0);
+		transition: transform 0.38s var(--ease-out-soft), opacity 0.2s;
+	}
+	.btn-secondary:hover::before {
+		transform: scaleX(1);
+	}
+	.btn:active {
+		scale: 0.97;
+	}
+}
+
+/* 收聽平台按鈕：整顆是 <a>；圖示放在圓底裡 */
+.pbtn {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 52px;
+	padding: 0.4rem 1rem 0.4rem 0.45rem;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--glass);
+	color: var(--text-primary);
+	font-weight: 700;
+	font-size: 0.95rem;
+	line-height: 1.3;
+	text-decoration: none;
+	box-shadow: inset 0 1px 0 var(--hairline-hi);
+	transition: border-color 0.2s, color 0.2s;
+}
+.pbtn::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: var(--accent-light);
+	opacity: 0;
+	transform-origin: left center;
+	transition: opacity 0.2s;
+}
+.pbtn::after {
+	content: '';
+	position: absolute;
+	inset: -1px;
+	z-index: -1;
+	border-radius: inherit;
+	box-shadow: 0 0 0 1px var(--accent), 0 10px 28px -12px var(--glow);
+	opacity: 0;
+	transition: opacity 0.25s;
+}
+.pbtn .pico {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	flex: none;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--surface-soft);
+	box-shadow: inset 0 0 0 1px var(--border);
+}
+.pbtn .pico svg {
+	width: 20px;
+	height: 20px;
+}
+.pbtn .pico img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 0;
+}
+.pbtn .pname {
+	flex: 1;
+	white-space: nowrap;
+}
+.pbtn .arr {
+	display: inline-block;
+	color: var(--text-muted);
+}
+.pbtn:hover {
+	color: var(--text-primary);
+	border-color: transparent;
+}
+.pbtn:hover::before,
+.pbtn:hover::after {
+	opacity: 1;
+}
+.pbtn:hover .arr {
+	color: var(--accent-text);
+}
+/* 按下回饋：底色換成淡洋紅＋邊框加亮（不靠 hover，觸控也看得到） */
+.pbtn:active {
+	background: var(--accent-light);
+	border-color: var(--accent);
+}
+.pbtn:active::after {
+	opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.pbtn {
+		transition: border-color 0.2s, color 0.2s, scale 0.12s ease;
+	}
+	.pbtn::before {
+		transform: scaleX(0);
+		transition: transform 0.4s var(--ease-out-soft), opacity 0.2s;
+	}
+	.pbtn:hover::before {
+		transform: scaleX(1);
+	}
+	.pbtn .arr {
+		transition: translate 0.25s var(--ease-out-soft);
+	}
+	.pbtn:hover .arr {
+		translate: 3px -3px;
+	}
+	.pbtn:active {
+		scale: 0.97;
+		transition: border-color 0.06s, background-color 0.06s, scale 0.08s ease;
+	}
+}
+/* 觸控裝置不套 hover 專屬效果，避免點完後 hover 狀態黏在按鈕上 */
+@media (hover: none) {
+	.pbtn:hover {
+		border-color: var(--border);
+	}
+	.pbtn:hover::before,
+	.pbtn:hover::after {
+		opacity: 0;
+	}
+	.pbtn:hover .arr {
+		translate: none;
+		color: var(--text-muted);
+	}
+}
+/* 主要平台（Spotify）略強調：洋紅細邊＋淡洋紅底，尺寸與格狀不變 */
+.pbtn.is-featured,
+.pbtn.is-featured:hover {
+	border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+	background: color-mix(in srgb, var(--accent) 11%, var(--glass));
+}
+
+/* 主要收聽按鈕（文章頁「收聽本集」的 Spotify）：洋紅漸層填色；同格同尺寸，不跨欄 */
+.pbtn.is-primary,
+.pbtn.is-primary:hover {
+	border-color: transparent;
+	background: linear-gradient(135deg, var(--listen-primary-start), var(--listen-primary-end));
+	color: var(--listen-primary-text);
+	box-shadow: 0 12px 28px -16px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.pbtn.is-primary::before {
+	display: none;
+}
+.pbtn.is-primary .pico {
+	background: var(--listen-icon-plate);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.pbtn.is-primary .arr,
+.pbtn.is-primary:hover .arr {
+	color: inherit;
+}
+.pbtn.is-primary:active {
+	background: var(--listen-primary-active);
+	border-color: var(--listen-primary-active-border);
+	color: var(--listen-primary-text);
+}
+
+/* 大按鈕格（手機／觸控）：64px 高、12px 間距、圖示 28px、名稱可兩行、不顯示 ↗ */
+.tap-grid {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tap-grid .pbtn:focus-visible {
+	outline-width: 3px;
+	outline-offset: 2px;
+}
+@media (max-width: 640px), (pointer: coarse) {
+	.tap-grid .pbtn {
+		min-height: 64px;
+		height: 100%;
+		gap: 0.6rem;
+		padding: 0.6rem 0.8rem 0.6rem 0.7rem;
+		border-radius: var(--radius-card);
+		font-size: 0.98rem;
+		line-height: 1.25;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	.tap-grid .pbtn .pico svg {
+		width: 28px;
+		height: 28px;
+	}
+	.tap-grid .pbtn .pname {
+		white-space: normal;
+		text-wrap: balance;
+	}
+	.tap-grid .pbtn .arr {
+		display: none;
+	}
+}
+
+/* 議題標籤 chip */
+.chip {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-height: 28px;
+	padding: 0.18rem 0.75rem;
+	border: 1px solid var(--chip-border);
+	border-radius: 999px;
+	background: var(--chip-bg);
+	color: var(--topic-chip-text);
+	font-size: 0.78rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-decoration: none;
+	transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.chip-ep {
+	background: var(--accent-light);
+	color: var(--accent-text);
+	border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+a.chip:hover {
+	border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+	color: var(--text-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+	a.chip {
+		transition: color 0.2s, border-color 0.2s, background-color 0.2s, translate 0.2s var(--ease-out-soft), scale 0.12s;
+	}
+	a.chip:hover {
+		translate: 0 -1px;
+	}
+	a.chip:active {
+		scale: 0.96;
+	}
+}
+@media (pointer: coarse) {
+	a.chip {
+		min-height: 44px;
+		padding-inline: 1rem;
+	}
+}
+
+/* 文字連結：底線由左滑入（不支援 text-decoration-inset 時用 ::after 退路） */
+.ulink {
+	position: relative;
+	color: var(--text-secondary);
+	text-decoration: none;
+}
+.ulink:hover {
+	color: var(--text-primary);
+}
+@supports (text-decoration-inset: 0 100%) {
+	.ulink {
+		text-decoration: underline max(1px, 0.07em) var(--accent);
+		text-underline-offset: 0.3em;
+		text-decoration-inset: 0 100%;
+	}
+	.ulink:is(:hover, :focus-visible) {
+		text-decoration-inset: 0 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.ulink {
+			transition: color 0.2s, text-decoration-inset 0.3s ease-out;
+		}
+	}
+}
+@supports not (text-decoration-inset: 0 100%) {
+	.ulink::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -0.12em;
+		height: 1.5px;
+		border-radius: 1px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: left center;
+	}
+	.ulink:is(:hover, :focus-visible)::after {
+		transform: scaleX(1);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.ulink::after {
+			transition: transform 0.32s var(--ease-out-soft);
+		}
+	}
+}
+/* 內文中的強調連結 */
+.tlink {
+	color: var(--accent-text);
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-thickness: max(1px, 0.06em);
+	text-underline-offset: 0.26em;
+	text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+	transition: color 0.2s, text-decoration-color 0.2s;
+}
+.tlink:hover {
+	color: var(--accent-dark);
+	text-decoration-color: currentColor;
+}
+
+@media (forced-colors: active) {
+	.pbtn,
+	.btn,
+	.chip {
+		border: 1px solid CanvasText;
+	}
+}
+
 @media (max-width: 720px) {
 	body {
 		font-size: 17px;
@@ -464,13 +974,40 @@ html.is-animating .transition-swup-fade {
 	opacity: 1;
 	transform: none;
 }
+/* 首頁區塊淡入（第 3 輪）：預設狀態就是可見（沒有 JS、不支援、減少動態、按了暫停都直接顯示）。
+   支援 view() 時純 CSS（scroll-driven）；不支援時 motion-fx.js 只替首屏以下的區塊加 .reveal-pending，進入視窗再移除。
+   只動 opacity／translate；有 data-reveal 的元素本身不要再用 translate 做 hover 效果。 */
+@media (prefers-reduced-motion: no-preference) {
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		/* 用 longhand：寫成 animation 簡寫＋animation-timeline 時，build 的 CSS 壓縮（lightningcss）會把兩者合併成
+		   Chrome 不接受的 `animation: … view()`，整條規則失效 */
+		:root:not([data-motion='paused']) [data-reveal] {
+			animation-name: reveal-in;
+			animation-duration: auto;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 240px;
+		}
+	}
+	:root.reveal-io [data-reveal] {
+		transition: opacity 0.7s ease-out, translate 0.7s var(--ease-out-soft);
+	}
+	:root.reveal-io:not([data-motion='paused']) [data-reveal].reveal-pending {
+		opacity: 0;
+		translate: 0 18px;
+	}
+}
+@keyframes reveal-in {
+	from {
+		opacity: 0;
+		translate: 0 18px;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
-	}
-	body::before,
-	body::after {
-		animation: none;
 	}
 	.reveal {
 		opacity: 1;

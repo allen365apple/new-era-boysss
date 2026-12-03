@@ -117,15 +117,18 @@ const imageAlt = post.data.coverImage ? post.data.title : '新世紀直男戰士
 		padding: 0.15rem 0.6rem;
 		border-radius: 999px;
 	}
+	/* 議題標籤 chip：與 global.css 的 .chip 同一組變數 */
 	.episode-tag {
-		background: var(--accent);
-		color: var(--on-accent);
+		border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+		background: var(--accent-light);
+		color: var(--accent-text);
 		font-weight: 600;
 	}
 	.topic-tag {
-		background: var(--topic-chip-background);
+		border: 1px solid var(--chip-border);
+		background: var(--chip-bg);
 		color: var(--topic-chip-text);
-		font-weight: 500;
+		font-weight: 600;
 	}
 	h2 {
 		font-size: 1.3rem;
@@ -148,7 +151,7 @@ const imageAlt = post.data.coverImage ? post.data.title : '新世紀直男戰士
 		transform: translateX(0);
 	}
 	.card-link:hover h2 {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.desc {
 		color: var(--text-secondary);
@@ -167,14 +170,39 @@ const imageAlt = post.data.coverImage ? post.data.title : '新世紀直男戰士
 		height: 100%;
 	}
 	.post-card.grid {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		height: 100%;
 		padding: 0;
 		gap: 0;
 		border: 1px solid var(--border);
+		border-radius: var(--radius-card);
 		background: var(--surface-soft);
+		box-shadow: inset 0 1px 0 var(--hairline-hi), 0 1px 0 var(--hairline-lo);
 		overflow: hidden;
+	}
+	/* c2b：卡片 hover 時邊框亮起洋紅細光、整張上浮 3px（位移只在允許動態時） */
+	.post-card.grid::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 65%, transparent), 0 18px 44px -20px var(--glow);
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+	.card-link.grid:hover .post-card.grid::after {
+		opacity: 1;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.post-card.grid {
+			transition: translate 0.35s var(--ease-out-soft);
+		}
+		.card-link.grid:hover .post-card.grid {
+			translate: 0 -3px;
+		}
 	}
 	.post-card.grid .thumb {
 		aspect-ratio: 1 / 1;

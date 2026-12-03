@@ -1,0 +1,424 @@
+---
+// 全站背景特效（c2b 設計，2026-12-03；第 3 輪同步預覽修正）：極光、三層星空、流星、滑鼠光暈，以及 WebGPU 星雲（漸進增強）。
+// 由 Header.astro 輸出在 body 最前面、swup 容器（main）之外，換頁時持續存在、不重建。
+// 背景狀態機 html[data-bg]：static（減少動態／暫停，全部停住）、css（CSS 背景在跑）、gpu（CSS 背景照跑＋WebGPU 疊加；第 4 輪起桌機與手機、深淺色都可能）。
+// 淺色（第 4 輪）＝晚霞：固定的天空＋地平線光暈（body::before／::after）、三條雲帶（aurora）、亮色微塵（sky 三層）。
+// 只用 transform／opacity 動畫，不用 blur／混合模式。
+const meteors = [
+	{ x: '78%', y: '60px', duration: '11s', delay: '2s' },
+	{ x: '52%', y: '140px', duration: '17s', delay: '7s' },
+	{ x: '92%', y: '260px', duration: '23s', delay: '13s' },
+];
+// 三層星空：外層 sky-par 負責捲動視差（scroll-driven），內層 sky-layer 負責漂移（translate）與滑鼠視差（transform，data-depth＝最大位移 px）。
+const skyLayers = [
+	{ name: 'far', depth: 6 },
+	{ name: 'glow', depth: 12 },
+	{ name: 'near', depth: 22 },
+];
+---
+
+<div class="aurora" aria-hidden="true">
+	<span class="aurora-blob aurora-a"></span>
+	<span class="aurora-blob aurora-b"></span>
+	<span class="aurora-blob aurora-c"></span>
+</div>
+<div class="sky" aria-hidden="true">
+	{skyLayers.map((layer) => (
+		<div class={`sky-par sky-par-${layer.name}`}>
+			<div class={`sky-layer sky-${layer.name}`} data-depth={layer.depth}></div>
+		</div>
+	))}
+	{meteors.map((meteor) => (
+		<span class="meteor" style={`--x:${meteor.x};--y:${meteor.y};--d:${meteor.duration};--delay:${meteor.delay}`}></span>
+	))}
+</div>
+<div class="cursor-glow" data-cursor-glow aria-hidden="true"></div>
+
+<style>
+	.aurora,
+	.sky {
+		position: absolute;
+		z-index: 0;
+		top: 0;
+		right: 0;
+		left: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+	.aurora {
+		height: 820px;
+		transition: opacity 1.2s ease;
+	}
+	.aurora-blob {
+		position: absolute;
+		border-radius: 50%;
+		opacity: 0.9;
+	}
+	.aurora-a {
+		left: 8%;
+		top: 6%;
+		width: 58%;
+		height: 62%;
+		background: radial-gradient(closest-side, var(--bg-fx-a1), transparent);
+	}
+	.aurora-b {
+		right: 4%;
+		top: 0;
+		width: 52%;
+		height: 58%;
+		background: radial-gradient(closest-side, var(--bg-fx-a2), transparent);
+	}
+	.aurora-c {
+		left: 34%;
+		top: 28%;
+		width: 40%;
+		height: 46%;
+		background: radial-gradient(closest-side, var(--bg-fx-a3), transparent);
+	}
+	/* 星空只停留在頁面上方，往下閱讀時自然淡出，不形成規則點陣 */
+	.sky {
+		height: 920px;
+		-webkit-mask-image: var(--top-starfield-mask);
+		mask-image: var(--top-starfield-mask);
+	}
+	.sky-par,
+	.sky-layer {
+		position: absolute;
+		inset: 0;
+	}
+	/* 遠景密星磚：會漂 80px，四邊各多 96px，漂移時邊緣不露出空白 */
+	.sky-far {
+		inset: -96px;
+		background: var(--top-starfield-background);
+		background-size: var(--top-starfield-size);
+		background-position: var(--top-starfield-position);
+		opacity: 0.96;
+	}
+	/* 亮星＋閃爍（::before 疊一層同樣的星，opacity 往返） */
+	.sky-glow {
+		background: var(--top-starfield-glow);
+		opacity: 0.96;
+	}
+	.sky-glow::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: inherit;
+		opacity: 0;
+	}
+	/* 近景星點：視差與漂移最大的一層 */
+	.sky-near {
+		background: var(--top-starfield-near);
+	}
+	/* 流星預設不顯示；只有允許動態、滑鼠裝置時才劃過 */
+	.meteor {
+		display: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.meteor {
+			position: absolute;
+			top: var(--y);
+			left: var(--x);
+			display: block;
+			width: 130px;
+			height: 1px;
+			border-radius: 1px;
+			background: linear-gradient(90deg, transparent, var(--meteor-color));
+			rotate: -28deg;
+			opacity: 0;
+			animation: meteor var(--d) linear var(--delay) infinite;
+		}
+		/* 第 4 輪深色動態略增：極光 26／32／29s → 20／24／23s（負 delay 一打開就在動） */
+		.aurora-a {
+			animation: aurora-a 20s ease-in-out -6s infinite alternate;
+		}
+		.aurora-b {
+			animation: aurora-b 24s ease-in-out -9s infinite alternate;
+		}
+		.aurora-c {
+			animation: aurora-c 23s ease-in-out -4s infinite alternate;
+		}
+		/* 不捲動、不動滑鼠也會緩慢漂移（越近越快；第 4 輪幅度 ×1.33，平均約 2.1／3.5／5.7px/s）；
+		   負的 delay：一打開就在往返中段，避免 ease-in-out 起步那幾秒看起來靜止 */
+		.sky-far {
+			animation: sky-drift-far 40s ease-in-out -11s infinite alternate;
+		}
+		.sky-glow {
+			animation: sky-drift-glow 34s ease-in-out -9s infinite alternate;
+		}
+		.sky-glow::before {
+			animation: sky-twinkle 5s ease-in-out infinite alternate;
+		}
+		.sky-near {
+			animation:
+				sky-drift-near 28s ease-in-out -8s infinite alternate,
+				sky-twinkle-near 4.5s ease-in-out infinite alternate;
+		}
+		/* 捲動視差交給合成器（scroll-driven animation）；不支援時就是不隨捲動位移的星層。
+		   用 longhand：簡寫＋animation-timeline 會被 build 的 CSS 壓縮合併成 Chrome 不接受的簡寫 */
+		@supports (animation-timeline: scroll()) {
+			.sky-par {
+				animation-name: sky-parallax;
+				animation-duration: auto;
+				animation-timing-function: linear;
+				animation-fill-mode: both;
+				animation-timeline: scroll(root);
+				animation-range: 0 920px;
+			}
+			.sky-par-far { --parallax: 60px; }
+			.sky-par-glow { --parallax: 150px; }
+			.sky-par-near { --parallax: 260px; }
+		}
+	}
+	@keyframes meteor {
+		0% { opacity: 0; translate: 0 0; }
+		1.5% { opacity: 1; }
+		7% { opacity: 0; translate: -360px 190px; }
+		100% { opacity: 0; translate: -360px 190px; }
+	}
+	@keyframes aurora-a {
+		to { translate: 6% 4%; scale: 1.08; }
+	}
+	@keyframes aurora-b {
+		to { translate: -5% 6%; scale: 1.1; }
+	}
+	@keyframes aurora-c {
+		to { translate: -7% -5%; scale: 1.12; }
+	}
+	@keyframes sky-drift-far {
+		from { translate: 0 0; }
+		to { translate: -80px 32px; }
+	}
+	@keyframes sky-drift-glow {
+		from { translate: 0 0; }
+		to { translate: 112px -42px; }
+	}
+	@keyframes sky-drift-near {
+		from { translate: 0 0; }
+		to { translate: -150px 60px; }
+	}
+	@keyframes sky-twinkle {
+		from { opacity: 0; }
+		to { opacity: 0.9; }
+	}
+	@keyframes sky-twinkle-near {
+		from { opacity: 1; }
+		to { opacity: 0.5; }
+	}
+	@keyframes sky-parallax {
+		to { translate: 0 var(--parallax); }
+	}
+	/* WebGPU 疊加時（data-bg="gpu"）CSS 背景照跑，只把極光淡化，避免顏色疊太濃 */
+	:global(.gpu-show) .aurora {
+		opacity: 0.4;
+	}
+	/* 手機／觸控：降低成本，不是關掉——密星磚整層很大（DPR 3 時圖層記憶體可觀），不漂移；
+	   亮星、近景星照常漂移＋閃爍，極光照常；流星關閉 */
+	@media (max-width: 640px), (pointer: coarse) {
+		.sky-far {
+			inset: 0;
+			animation: none;
+		}
+		.meteor {
+			display: none !important;
+		}
+		/* 第 4 輪：手機 WebGPU 在畫時只藏密星磚（shader 已有遠景星點／微塵）；亮星、近景、極光／雲帶照常動，
+		   canvas 若在真機上沒呈現，CSS 仍在動，不會兩邊都靜止 */
+		:global(:root[data-bg='gpu']) .sky-far {
+			display: none;
+		}
+	}
+	/* ── 淺色「晚霞」（第 4 輪，取代方案 A）──
+	   天空與地平線光暈固定在視窗上（body::before／::after，z-index -1 在 body 的堆疊環境裡、內容之下）；
+	   雲帶＝aurora 三團改成橫向拉長的亮色光帶；微塵＝sky 三層換成 global.css 淺色的亮色粒子（比天空亮，不會像髒點）。
+	   固定層不做捲動視差（也省掉捲動時的合成工作）；桌面滑鼠視差照舊。 */
+	:global(:root[data-theme='light'] body::before),
+	:global(:root[data-theme='light'] body::after) {
+		content: '';
+		position: fixed;
+		right: 0;
+		left: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+	:global(:root[data-theme='light'] body::before) {
+		top: 0;
+		height: 100vh;
+		height: 100lvh;
+		background: var(--bg-fx-sky);
+	}
+	:global(:root[data-theme='light'] body::after) {
+		top: 40vh;
+		top: 40lvh;
+		height: 60vh;
+		height: 60lvh;
+		background:
+			radial-gradient(58% 80% at 74% 100%, var(--bg-fx-horizon), transparent 72%),
+			radial-gradient(42% 60% at 16% 100%, var(--bg-fx-horizon2), transparent 70%);
+	}
+	:global(:root[data-theme='light']) :is(.aurora, .sky) {
+		position: fixed;
+		height: 100vh;
+		height: 100lvh;
+	}
+	:global(:root[data-theme='light']) .aurora-blob,
+	:global(:root[data-theme='light']) :is(.sky-far, .sky-glow) {
+		opacity: 1;
+	}
+	:global(:root[data-theme='light']) .aurora-a {
+		top: 5%;
+		left: -28%;
+		width: 100%;
+		height: 30%;
+	}
+	:global(:root[data-theme='light']) .aurora-b {
+		top: 27%;
+		right: auto;
+		left: 30%;
+		width: 100%;
+		height: 24%;
+	}
+	:global(:root[data-theme='light']) .aurora-c {
+		top: 58%;
+		left: -18%;
+		width: 125%;
+		height: 28%;
+	}
+	:global(:root[data-theme='light']) .sky-par {
+		animation-name: none;
+	}
+	:global(:root[data-theme='light']) .meteor {
+		display: none !important;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		/* 雲帶漂移 34／41／47 秒往返＋各自呼吸；地平線光暈 7 秒呼吸；微塵閃爍 3.2／2.6 秒（遠低於每秒 3 次） */
+		:global(:root[data-theme='light']) .aurora-a {
+			animation: dusk-a 34s ease-in-out -10s infinite alternate, dusk-breathe 9s ease-in-out -2s infinite alternate;
+		}
+		:global(:root[data-theme='light']) .aurora-b {
+			animation: dusk-b 41s ease-in-out -18s infinite alternate, dusk-breathe 11s ease-in-out -6s infinite alternate;
+		}
+		:global(:root[data-theme='light']) .aurora-c {
+			animation: dusk-c 47s ease-in-out -25s infinite alternate, dusk-breathe 13s ease-in-out -9s infinite alternate;
+		}
+		:global(:root[data-theme='light'] body::after) {
+			animation: dusk-glow 7s ease-in-out infinite alternate;
+		}
+		:global(:root[data-theme='light']) .sky-glow::before {
+			animation: dusk-twinkle 3.2s ease-in-out infinite alternate;
+		}
+		:global(:root[data-theme='light']) .sky-near {
+			animation:
+				sky-drift-near 28s ease-in-out -8s infinite alternate,
+				dusk-twinkle-near 2.6s ease-in-out infinite alternate;
+		}
+	}
+	@keyframes dusk-a {
+		from { translate: -8vw 0; scale: 1; }
+		to { translate: 20vw 2.5vh; scale: 1.1; }
+	}
+	@keyframes dusk-b {
+		from { translate: 8vw 0; scale: 1.05; }
+		to { translate: -22vw -2vh; scale: 0.95; }
+	}
+	@keyframes dusk-c {
+		from { translate: -6vw 0; scale: 1; }
+		to { translate: 14vw -2vh; scale: 1.08; }
+	}
+	@keyframes dusk-breathe {
+		from { opacity: 0.5; }
+		to { opacity: 1; }
+	}
+	@keyframes dusk-glow {
+		from { opacity: 0.55; }
+		to { opacity: 1; }
+	}
+	@keyframes dusk-twinkle {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+	@keyframes dusk-twinkle-near {
+		from { opacity: 1; }
+		to { opacity: 0.3; }
+	}
+	/* WebGPU 晚霞在畫時：shader 有自己的地平線光暈，CSS 光暈減半、停掉呼吸；雲帶保留 .7（大面積柔和光帶交給 CSS） */
+	:global(:root[data-theme='light'][data-bg='gpu'] body::after) {
+		opacity: 0.5;
+		animation: none;
+	}
+	:global(:root[data-theme='light'].gpu-show) .aurora {
+		opacity: 0.7;
+	}
+	/* 背景狀態機 static（減少動態或按了暫停）：停在目前位置。也看 data-motion，背景 script 沒載入時一樣會停。
+	   捲動視差（使用者自己捲動造成的）不受影響。
+	   必須放在所有背景 animation 規則之後：淺色晚霞的 animation 簡寫與這裡特異度相同，寫在後面會把 play-state 重設成 running。 */
+	:global(:root:is([data-bg='static'], [data-motion='paused'])) :is(.sky-layer, .aurora-blob, .meteor),
+	:global(:root:is([data-bg='static'], [data-motion='paused'])) .sky-glow::before,
+	:global(:root:is([data-bg='static'], [data-motion='paused']) body::after) {
+		animation-play-state: paused;
+	}
+	/* 滑鼠跟隨光暈：只在滑鼠裝置、允許動態、未暫停時由 motion-fx.js 加上 html.has-glow 才顯示 */
+	.cursor-glow {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 0;
+		width: 560px;
+		height: 560px;
+		margin: -280px 0 0 -280px;
+		border-radius: 50%;
+		pointer-events: none;
+		background: radial-gradient(closest-side, var(--glow-soft), transparent);
+		opacity: 0;
+		transition: opacity 0.5s ease;
+	}
+	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+		:global(:root.has-glow:not([data-motion='paused'])) .cursor-glow {
+			opacity: 1;
+			will-change: transform;
+		}
+		/* 滑鼠視差的 transform 由 motion-fx.js 寫入；只在滑鼠裝置提示合成層 */
+		:global(:root.has-glow) .sky-layer {
+			will-change: transform;
+		}
+	}
+	/* WebGPU canvas 由 script 插入 body 最前面；固定 100lvh，網址列收合／展開不改尺寸 */
+	:global(.bg-gpu) {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 0;
+		display: block;
+		width: 100%;
+		height: 100vh;
+		height: 100lvh;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 1.2s ease;
+	}
+	:global(.gpu-show .bg-gpu) {
+		opacity: 1;
+	}
+	@media (forced-colors: active) {
+		:global(.bg-gpu),
+		:global(body::before),
+		:global(body::after),
+		.cursor-glow {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	import { startBackground } from '../scripts/bg-webgpu.js';
+	import { startPointerEffects, startReveal } from '../scripts/motion-fx.js';
+
+	// Astro 的模組 script 每次完整載入只執行一次；swup 換頁不會重跑，再用旗標防止重複啟動。
+	const backgroundWindow = window as Window & { __newEraBackgroundStarted?: boolean };
+	if (!backgroundWindow.__newEraBackgroundStarted) {
+		backgroundWindow.__newEraBackgroundStarted = true;
+		startBackground();
+		startPointerEffects();
+		startReveal();
+	}
+</script>

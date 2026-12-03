@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { LISTEN_PLATFORMS } from '../data/listen-platforms';
+
+// 收聽平台按鈕（c2b 設計）：整顆是 <a>，logo 與品牌色一律取自 LISTEN_PLATFORMS，不在這裡寫網址或色碼。
+// 樣式在 global.css 的 .pbtn；featured 給主要平台（Spotify）略強調。
+interface Props {
+	/** 對應 LISTEN_PLATFORMS 的 name，例如 'Spotify'。 */
+	platform: string;
+	/** 單集連結；省略時用節目總頁。 */
+	href?: string;
+	/** 按鈕文字；省略時用平台名稱。 */
+	label?: string;
+	featured?: boolean;
+	/** 文章頁「收聽本集」的主要按鈕（洋紅漸層填色），每區最多一顆。 */
+	primary?: boolean;
+	/** 跑馬燈的 aria-hidden 複本要設 true，讓它不能被 Tab 聚焦。 */
+	inert?: boolean;
+}
+
+const { platform, href, label, featured = false, primary = false, inert = false } = Astro.props;
+const meta = LISTEN_PLATFORMS.find((item) => item.name === platform);
+if (!meta) throw new Error(`LISTEN_PLATFORMS 找不到 ${platform}，收聽按鈕無法顯示。`);
+---
+
+<a
+	class:list={['pbtn', { 'is-featured': featured, 'is-primary': primary }]}
+	href={href ?? meta.url}
+	target="_blank"
+	rel="noopener noreferrer"
+	tabindex={inert ? -1 : undefined}
+>
+	<span class="pico" style={meta.color ? `color:${meta.color}` : undefined}>
+		{meta.icon ? <Fragment set:html={meta.icon} /> : meta.img && <Image src={meta.img} width={72} height={72} alt="" />}
+	</span>
+	<span class="pname">{label ?? meta.name}</span>
+	<span class="arr" aria-hidden="true">↗</span>
+</a>

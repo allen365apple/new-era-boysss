@@ -1,12 +1,18 @@
 ---
 import { SITE_BRAND } from '../consts';
+import BackgroundFx from './BackgroundFx.astro';
 import HeaderLink from './HeaderLink.astro';
+import ScrollAids from './ScrollAids.astro';
 ---
 
-<!-- 導覽列結構與 expand/scale 動畫移植自 Fuwari（MIT） -->
-<header class="onload-animation">
+<!-- 背景特效與捲動輔助都在 swup 容器（main）之外，跨頁持續存在；每個頁面都會輸出 Header，所以集中在這裡 -->
+<BackgroundFx />
+<ScrollAids />
+
+<!-- 導覽列結構與 expand/scale 動畫移植自 Fuwari（MIT）；sticky＋捲動後毛玻璃為 c2b 設計 -->
+<header class="onload-animation" data-site-header>
 	<a href="#main-content" class="skip-link">跳到主要內容</a>
-	<nav class="card-base">
+	<nav class="card-base" aria-label="主要導覽">
 		<a href="/" class="brand btn-plain scale-animation">
 			<img src="/favicon-192x192.png" alt="" width="38" height="38" />
 			<span>{SITE_BRAND}</span>
@@ -18,13 +24,19 @@ import HeaderLink from './HeaderLink.astro';
 				<HeaderLink href="/about/" class="btn-plain scale-animation">關於節目</HeaderLink>
 			</div>
 			<div class="utility-links">
+				<button type="button" class="utility-button motion-button btn-plain scale-animation" data-motion-toggle title="暫停動態效果">
+					<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"></rect><rect x="13.9" y="5" width="3.6" height="14" rx="1"></rect></svg>
+					<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg>
+					<span class="motion-label" data-motion-label>暫停動態效果</span>
+				</button>
 				<button type="button" class="utility-button search-button btn-plain scale-animation" data-search-open aria-label="搜尋文章" aria-keyshortcuts="/">
 					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
 					<span class="search-label">搜尋</span>
 					<kbd>/</kbd>
 				</button>
 				<button type="button" class="utility-button theme-button btn-plain scale-animation" data-theme-toggle aria-label="切換為明亮模式" aria-pressed="false" title="切換為明亮模式">
-					<span data-theme-symbol aria-hidden="true">☀</span>
+					<svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg>
+					<svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path></svg>
 				</button>
 			</div>
 		</div>
@@ -51,12 +63,16 @@ import HeaderLink from './HeaderLink.astro';
 </dialog>
 
 <style>
+	/* sticky 導覽列：自己就是 scroll-state 容器，捲動後（stuck）切換成毛玻璃 */
 	header {
-		position: relative;
+		position: sticky;
+		top: 0;
 		z-index: 50;
 		padding: 0 1rem;
 		background: transparent;
 		pointer-events: none;
+		container-type: scroll-state;
+		container-name: site-header;
 	}
 	.skip-link {
 		position: absolute;
@@ -86,9 +102,39 @@ import HeaderLink from './HeaderLink.astro';
 		border: 1px solid var(--border);
 		border-top: 0;
 		border-radius: 0 0 var(--radius-large) var(--radius-large);
-		box-shadow: var(--box-shadow);
+		box-shadow: 0 18px 60px var(--shadow-color), inset 0 -1px 0 var(--hairline-hi);
 		pointer-events: auto;
-		transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+		transition: background-color 0.3s ease, border-color 0.3s ease;
+	}
+	@container site-header scroll-state(stuck: top) {
+		nav {
+			background: var(--header-glass);
+			-webkit-backdrop-filter: blur(16px) saturate(1.5);
+			backdrop-filter: blur(16px) saturate(1.5);
+			border-color: var(--border-strong);
+		}
+	}
+	/* 不支援 scroll-state 查詢時，ScrollAids 的哨兵會加上 .is-stuck */
+	header.is-stuck nav {
+		background: var(--header-glass);
+		-webkit-backdrop-filter: blur(16px) saturate(1.5);
+		backdrop-filter: blur(16px) saturate(1.5);
+		border-color: var(--border-strong);
+	}
+	/* 手機／觸控：大面積 backdrop-filter 捲動時成本高，改成較不透明的純色 */
+	@media (max-width: 640px), (pointer: coarse) {
+		@container site-header scroll-state(stuck: top) {
+			nav {
+				-webkit-backdrop-filter: none;
+				backdrop-filter: none;
+				background: var(--header-solid);
+			}
+		}
+		header.is-stuck nav {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+			background: var(--header-solid);
+		}
 	}
 	.card-base {
 		overflow: visible;
@@ -183,8 +229,67 @@ import HeaderLink from './HeaderLink.astro';
 		font-size: 0.72rem;
 		color: var(--text-muted);
 	}
+	/* 主題切換：深色時顯示太陽（可切到淺色），日／月以旋轉＋淡入淡出轉場 */
 	.theme-button {
-		font-size: 1.15rem;
+		display: inline-grid;
+		place-items: center;
+	}
+	.theme-button svg {
+		grid-area: 1 / 1;
+		width: 19px;
+		height: 19px;
+		stroke-linejoin: round;
+	}
+	.theme-button .icon-moon {
+		opacity: 0;
+	}
+	:global(:root[data-theme='light']) .theme-button .icon-sun {
+		opacity: 0;
+	}
+	:global(:root[data-theme='light']) .theme-button .icon-moon {
+		opacity: 1;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.theme-button svg {
+			transition: opacity 0.3s ease, rotate 0.5s var(--ease-out-soft), scale 0.5s var(--ease-out-soft);
+		}
+		.theme-button .icon-moon {
+			rotate: -90deg;
+			scale: 0.6;
+		}
+		:global(:root[data-theme='light']) .theme-button .icon-sun {
+			rotate: 90deg;
+			scale: 0.6;
+		}
+		:global(:root[data-theme='light']) .theme-button .icon-moon {
+			rotate: 0deg;
+			scale: 1;
+		}
+	}
+	/* 暫停動態效果：同時暫停跑馬燈、流星、極光與 WebGPU 背景 */
+	.motion-button {
+		font-size: 0.82rem;
+		font-weight: 500;
+	}
+	.motion-button svg {
+		width: 16px;
+		height: 16px;
+		fill: currentColor;
+		stroke: none;
+	}
+	.motion-button .icon-play {
+		display: none;
+	}
+	:global(:root[data-motion='paused']) .motion-button .icon-play {
+		display: block;
+	}
+	:global(:root[data-motion='paused']) .motion-button .icon-pause {
+		display: none;
+	}
+	/* 暫停中：洋紅內框＋洋紅圖示，手機只剩圖示時也看得出「目前是暫停中」 */
+	:global(:root[data-motion='paused']) .motion-button {
+		color: var(--accent-text);
+		box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
 	}
 	nav :global(a:not(.brand)) {
 		height: 44px;
@@ -196,7 +301,36 @@ import HeaderLink from './HeaderLink.astro';
 	}
 	nav :global(a.active),
 	nav :global(a:not(.brand):hover) {
-		color: var(--accent);
+		color: var(--accent-text);
+	}
+	/* 目前頁底線：由左展開 */
+	.internal-links :global(a)::after {
+		content: '';
+		position: absolute;
+		left: 1rem;
+		right: 1rem;
+		bottom: 5px;
+		height: 2px;
+		border-radius: 2px;
+		background: var(--accent);
+		opacity: 0;
+		transform-origin: left center;
+	}
+	.internal-links :global(a:hover)::after {
+		opacity: 0.45;
+	}
+	.internal-links :global(a.active)::after {
+		opacity: 1;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.internal-links :global(a)::after {
+			transform: scaleX(0);
+			transition: transform 0.35s var(--ease-out-soft), opacity 0.2s;
+		}
+		.internal-links :global(a:hover)::after,
+		.internal-links :global(a.active)::after {
+			transform: scaleX(1);
+		}
 	}
 	.search-dialog {
 		width: min(720px, calc(100% - 2rem));
@@ -315,6 +449,20 @@ import HeaderLink from './HeaderLink.astro';
 		text-align: center;
 		color: var(--text-muted);
 	}
+	@media (max-width: 1100px) {
+		.motion-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+		.motion-button {
+			width: 44px;
+			padding: 0;
+		}
+	}
 	@media (max-width: 900px) {
 		.search-button {
 			width: 44px;
@@ -335,6 +483,10 @@ import HeaderLink from './HeaderLink.astro';
 		.brand span {
 			display: none;
 		}
+		/* 手機只留 logo；省下的寬度讓連結與三顆圖示鈕都維持 ≥44px 觸控目標 */
+		.brand {
+			padding: 0 0.2rem;
+		}
 		.internal-links {
 			gap: 0;
 		}
@@ -344,19 +496,36 @@ import HeaderLink from './HeaderLink.astro';
 			padding-left: 0.2rem;
 		}
 		nav :global(a:not(.brand)) {
+			min-width: 44px;
 			padding-inline: 0.42rem;
 			font-size: 0.8rem;
+			white-space: nowrap;
 		}
-		.utility-button { min-width: 38px; width: 38px; height: 38px; padding: 0; }
+		.internal-links :global(a)::after {
+			left: 0.42rem;
+			right: 0.42rem;
+		}
+		.utility-button { min-width: 44px; width: 44px; height: 44px; padding: 0; }
 		.search-button { background: transparent; }
 		.search-label { display: none; }
 		.utility-button kbd { display: none; }
 		.search-panel { padding: 1rem; }
 	}
+	/* 360px 級手機：再收一點間距，「關於節目」不換行、觸控目標仍 ≥44px */
+	@media (max-width: 380px) {
+		nav { padding: 0 0.2rem; }
+		.nav-right { gap: 0; }
+		nav :global(a:not(.brand)) { padding-inline: 0.3rem; }
+		.internal-links :global(a)::after {
+			left: 0.3rem;
+			right: 0.3rem;
+		}
+	}
 </style>
 
 <script>
 	import { normalizeSearchText } from '../utils/search-index.mjs';
+	import { MOTION_CHANGE_EVENT, THEME_CHANGE_EVENT } from '../scripts/background-core.mjs';
 	type SiteTheme = 'dark' | 'light';
 	type SiteShellWindow = Window & {
 		__newEraSiteShellReady?: boolean;
@@ -367,10 +536,7 @@ import HeaderLink from './HeaderLink.astro';
 		dark: '深色',
 		light: '明亮',
 	};
-	const THEME_SYMBOL: Record<SiteTheme, string> = {
-		dark: '☾',
-		light: '☀',
-	};
+	const MOTION_KEY = 'site-motion';
 
 	const readPreference = (): SiteTheme => {
 		try {
@@ -386,18 +552,86 @@ import HeaderLink from './HeaderLink.astro';
 			button.setAttribute('aria-pressed', String(preference === 'light'));
 			button.setAttribute('aria-label', `切換為${THEME_LABEL[next]}模式`);
 			button.setAttribute('title', `切換為${THEME_LABEL[next]}模式`);
-			const symbol = button.querySelector<HTMLElement>('[data-theme-symbol]');
-			if (symbol) symbol.textContent = THEME_SYMBOL[next];
+		});
+	};
+
+	// 瀏覽器介面色（網址列）與 color-scheme meta 跟著站內主題，而不是系統設定；顏色取自 global.css 的 --theme-color-meta（淺色＝晚霞天空頂端）。
+	const syncThemeColorMeta = (preference: SiteTheme) => {
+		document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', preference);
+		const color = getComputedStyle(document.documentElement).getPropertyValue('--theme-color-meta').trim();
+		if (!color) return;
+		document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+			meta.content = color;
 		});
 	};
 
 	const applyTheme = (preference: SiteTheme, persist = false) => {
+		const changed = document.documentElement.dataset.theme !== preference;
 		document.documentElement.dataset.theme = preference;
 		document.documentElement.dataset.themePreference = preference;
 		if (persist) {
 			try { localStorage.setItem('site-theme', preference); } catch {}
 		}
 		updateThemeButton(preference);
+		syncThemeColorMeta(preference);
+		if (changed) window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+	};
+
+	// 「暫停動態效果」：狀態寫在 <html data-motion>，CSS 依此暫停動畫，WebGPU 背景聽事件停在目前幀。
+	const applyMotion = (paused: boolean, persist = false) => {
+		document.documentElement.dataset.motion = paused ? 'paused' : 'on';
+		if (persist) {
+			try { localStorage.setItem(MOTION_KEY, paused ? 'paused' : 'on'); } catch {}
+		}
+		const label = paused ? '開啟動態效果' : '暫停動態效果';
+		document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]').forEach((button) => {
+			button.title = label;
+			const text = button.querySelector<HTMLElement>('[data-motion-label]');
+			if (text) text.textContent = label;
+		});
+		if (persist) window.dispatchEvent(new Event(MOTION_CHANGE_EVENT));
+	};
+
+	const openListenDialog = () => {
+		const dialog = document.getElementById('listen-dialog');
+		if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+	};
+
+	// 最新一集封面卡 3D 傾斜：只在滑鼠裝置、允許動態時；每張卡只綁一次（swup 換頁後是新元素）。
+	const initTiltCards = () => {
+		if (!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+		document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+			if (card.dataset.tiltReady === 'true') return;
+			card.dataset.tiltReady = 'true';
+			let rect: DOMRect | null = null;
+			let queued = false;
+			let lastEvent: PointerEvent | null = null;
+			card.addEventListener('pointerenter', () => {
+				rect = card.getBoundingClientRect();
+				card.classList.add('is-tilting');
+			});
+			card.addEventListener('pointermove', (event) => {
+				lastEvent = event;
+				if (queued) return;
+				queued = true;
+				requestAnimationFrame(() => {
+					queued = false;
+					if (!rect || !lastEvent) return;
+					const x = (lastEvent.clientX - rect.left) / rect.width;
+					const y = (lastEvent.clientY - rect.top) / rect.height;
+					card.style.setProperty('--tilt-y', `${((x - 0.5) * 7).toFixed(2)}deg`);
+					card.style.setProperty('--tilt-x', `${((0.5 - y) * 6).toFixed(2)}deg`);
+					card.style.setProperty('--sheen-x', `${(x * 100).toFixed(1)}%`);
+					card.style.setProperty('--sheen-y', `${(y * 100).toFixed(1)}%`);
+				});
+			}, { passive: true });
+			card.addEventListener('pointerleave', () => {
+				rect = null;
+				card.classList.remove('is-tilting');
+				card.style.setProperty('--tilt-x', '0deg');
+				card.style.setProperty('--tilt-y', '0deg');
+			});
+		});
 	};
 	// 文章列表排序。放在共用 shell 而非頁面層 script，
 	// 因為 swup 換頁不會重新執行頁面自己的 script，會導致監聽器沒掛上。
@@ -494,6 +728,8 @@ import HeaderLink from './HeaderLink.astro';
 			const targetPath = normalizePath(new URL(link.href, window.location.origin).pathname);
 			const isActive = targetPath === currentPath || (targetPath !== '/' && currentPath.startsWith(`${targetPath}/`));
 			link.classList.toggle('active', isActive);
+			if (isActive) link.setAttribute('aria-current', 'true');
+			else link.removeAttribute('aria-current');
 		});
 	};
 	const initArticlePage = () => {
@@ -541,8 +777,10 @@ import HeaderLink from './HeaderLink.astro';
 	};
 	const handlePageView = () => {
 		applyTheme(readPreference());
+		applyMotion(document.documentElement.dataset.motion === 'paused');
 		updateActiveNavigation();
 		initArticlePage();
+		initTiltCards();
 		restoreSortOrder();
 	};
 	if (!siteWindow.__newEraSiteShellReady) {
@@ -555,8 +793,14 @@ import HeaderLink from './HeaderLink.astro';
 				const next = readPreference() === 'dark' ? 'light' : 'dark';
 				applyTheme(next, true);
 			}
+			if (target.closest('[data-motion-toggle]')) {
+				applyMotion(document.documentElement.dataset.motion !== 'paused', true);
+			}
+			// 首頁「收聽 Podcast」對話框：委派在 document，swup 換頁後不需重新綁定。
+			if (target.closest('[data-listen-open]')) openListenDialog();
+			if (target.closest('[data-listen-close]')) target.closest('dialog')?.close();
 			if (target.closest('.search-result')) target.closest('dialog')?.close();
-			if (target instanceof HTMLDialogElement && target.matches('[data-search-dialog]')) target.close();
+			if (target instanceof HTMLDialogElement && target.matches('[data-search-dialog], #listen-dialog')) target.close();
 		});
 		document.addEventListener('input', (event) => {
 			const input = event.target;
@@ -582,6 +826,7 @@ import HeaderLink from './HeaderLink.astro';
 		});
 		document.addEventListener('astro:before-swap', () => {
 			document.querySelector<HTMLDialogElement>('[data-search-dialog]')?.close();
+			document.querySelector<HTMLDialogElement>('#listen-dialog')?.close();
 		});
 		document.addEventListener('astro:page-load', handlePageView);
 		document.addEventListener('change', (event) => {
